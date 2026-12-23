@@ -1,0 +1,4 @@
+Version 4.0
+* New settings screen: grouped list of fields with switches, live preview, sliders for text size and shift, segmented theme and tap-action controls, app picker with search, About section with reset.
+* Release build signed with the SysLine release key (was a debug key in 3.0).
+* Source code published under GPL-3.0-only; Nunito font licence (SIL OFL 1.1) included.

@@ -1,0 +1,21 @@
+# build output
+out/
+dist/
+*.apk
+*.idsig
+
+# signing material — never commit
+*.keystore
+*.jks
+*.p12
+.keypass
+keystore.properties
+signing/
+
+# editors / OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.bak
+*.bak-*

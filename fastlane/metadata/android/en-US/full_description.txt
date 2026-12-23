@@ -1,0 +1,21 @@
+SysLine is a small home-screen widget that shows a few lines of live system numbers in the font and alignment you prefer.
+
+What you can put on the widget:
+* Memory: RAM used / total, RAM free, phone storage free, memory card free
+* Processor: CPU load, CPU frequency
+* Battery: level, temperature
+* Network and time: traffic since boot (down / up), uptime, current time, next alarm
+
+Everything is read from values Android exposes without extra permissions — the app requests no permissions at all and has no internet access.
+
+Settings:
+* choose which lines to show, with a live preview
+* font: Nunito, Nunito Light, system Roboto, Roboto Condensed, Roboto Medium, Serif, Monospace
+* text size 12–20 sp, alignment left / center / right, horizontal shift −24…+24 dp
+* theme: system, light or dark
+* single tap: refresh values, open settings, or open a chosen app; double tap always opens settings
+* reset settings to defaults
+
+Values refresh every minute while the screen is on. The widget is resizable (from 180×40 dp).
+
+No ads, no tracking, no third-party libraries. Source code is available under GPL-3.0-only.

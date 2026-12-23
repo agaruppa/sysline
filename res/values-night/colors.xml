@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sysline_text_dark">#ffffffff</color>
+
+    <!-- M3-подобная палитра экрана настроек, тёмная тема -->
+    <color name="surface">#141218</color>
+    <color name="surface_container">#211f26</color>
+    <color name="surface_container_high">#2b2930</color>
+    <color name="on_surface">#e6e0e9</color>
+    <color name="on_surface_variant">#cac4d0</color>
+    <color name="outline">#938f99</color>
+    <color name="outline_variant">#49454f</color>
+    <color name="primary">#d0bcff</color>
+    <color name="on_primary">#381e72</color>
+    <color name="primary_container">#4f378b</color>
+    <color name="on_primary_container">#eaddff</color>
+    <color name="secondary_container">#4a4458</color>
+    <color name="on_secondary_container">#e8def8</color>
+    <color name="error">#f2b8b5</color>
+    <color name="ripple">#33d0bcff</color>
+    <color name="scrim">#99000000</color>
+</resources>

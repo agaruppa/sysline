@@ -28,6 +28,9 @@ final class Ui {
         if ("serif".equals(font)) {
             return Typeface.create("serif", Typeface.NORMAL);
         }
+        if ("sans".equals(font)) {
+            return Typeface.create("sans-serif", Typeface.NORMAL);
+        }
         if ("mono".equals(font)) {
             return Typeface.create("monospace", Typeface.NORMAL);
         }
@@ -43,7 +46,24 @@ final class Ui {
         if ("nunito".equals(font)) {
             return c.getResources().getFont(R.font.nunito);
         }
-        return Typeface.create("sans-serif", Typeface.NORMAL);
+        if ("jost".equals(font)) {
+            return c.getResources().getFont(R.font.jost);
+        }
+        if ("poppins".equals(font)) {
+            return c.getResources().getFont(R.font.poppins);
+        }
+        if ("literata".equals(font)) {
+            return c.getResources().getFont(R.font.literata);
+        }
+        if ("atkinson".equals(font)) {
+            return c.getResources().getFont(R.font.atkinson);
+        }
+        // "inter" и всё неизвестное (в т.ч. null) — Inter, шрифт по умолчанию с v4.1
+        try {
+            return c.getResources().getFont(R.font.inter);
+        } catch (Throwable t) {
+            return Typeface.create("sans-serif", Typeface.NORMAL);
+        }
     }
 
     static int indexOf(String[] arr, String value) {

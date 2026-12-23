@@ -29,6 +29,12 @@
     <string name="fmt_temp">%1$d°C</string>
     <string name="fmt_uptime">работа %1$s</string>
     <string name="font">Шрифт</string>
+    <string name="font_inter">Inter</string>
+    <string name="font_jost">Jost</string>
+    <string name="font_poppins">Poppins</string>
+    <string name="font_literata">Literata</string>
+    <string name="font_atkinson">Atkinson Hyperlegible</string>
+    <string name="font_sample">12:45 · Батарея 87% · ЦП 14%</string>
     <string name="font_mono">Monospace</string>
     <string name="font_nunito">Nunito</string>
     <string name="font_nunito_light">Nunito Light</string>
@@ -83,8 +89,8 @@
     <string name="about_source_sub">github.com/agaruppa/sysline</string>
     <string name="about_license">Лицензия</string>
     <string name="about_license_value">GPL-3.0-only</string>
-    <string name="about_font">Шрифт Nunito — SIL OFL 1.1</string>
-    <string name="about_font_sub">github.com/googlefonts/nunito</string>
+    <string name="about_font">Шрифты Inter, Nunito, Jost, Poppins, Literata, Atkinson Hyperlegible — SIL OFL 1.1</string>
+    <string name="about_font_sub">github.com/agaruppa/sysline/tree/main/licenses</string>
     <string name="reset">Сбросить настройки</string>
     <string name="reset_confirm_title">Сбросить настройки?</string>
     <string name="reset_confirm_msg">Все настройки SysLine вернутся к значениям по умолчанию.</string>

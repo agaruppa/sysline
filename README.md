@@ -5,10 +5,10 @@ storage, CPU load and frequency, battery, uptime, next alarm, traffic — in the
 alignment you like. No Gradle, no AndroidX, no dependencies, no permissions.
 
 - Package: `com.minis.sysline`
-- Version: 4.0 (versionCode 4)
+- Version: 4.1 (versionCode 5)
 - Min Android: 8.0 (API 26), targetSdk 34
 - License: GPL-3.0-only
-- Size: ~190 KB
+- Size: ~1.3 MB (six bundled fonts)
 
 ![SysLine widget on the home screen](docs/screenshot-home.png)
 
@@ -30,8 +30,9 @@ requests **no permissions at all** and has no internet access.
 ### Settings screen
 
 - **What to show** — grouped list of fields with switches, plus a live preview.
-- **Appearance** — font (Nunito, Nunito Light, system Roboto, Roboto Condensed, Roboto Medium,
-  Serif, Monospace), text size (12–20 sp), alignment (left / center / right),
+- **Appearance** — font (**Inter** by default; Nunito, Jost, Poppins, Literata,
+  Atkinson Hyperlegible), each row in the picker previews its own font, text size (12–20 sp),
+  alignment (left / center / right),
   horizontal shift (−24…+24 dp, 0 = default), theme (system / light / dark).
 - **On tap** — single tap action: refresh values, open settings, or open a chosen app
   (with an app picker and search). Double tap always opens settings; the right edge of the
@@ -74,24 +75,26 @@ Requirements:
 - JDK 11+ (JDK 17 recommended). `javac -source 8 -target 8 -bootclasspath android.jar`.
 - `zip` in `PATH`.
 
-The script writes `SysLine-4.0.apk` (unsigned). To sign in the same run:
+The script writes `SysLine-4.1.apk` (unsigned). To sign in the same run:
 
 ```sh
 KS=/path/sysline-release.p12 KS_PASS_FILE=/path/.keypass KS_ALIAS=sysline \
-  NAME=sysline-4.0.apk sh build.sh
+  NAME=sysline-4.1.apk sh build.sh
 ```
 
 `KS_PASS` (env) may be given instead of `KS_PASS_FILE`. Signing uses APK Signature Scheme
 v1 + v2 + v3. Never commit a keystore or its password — see `.gitignore`.
 
 Version 4.0 was built and signed with build-tools 37.0.0 / platform android-37.0 / OpenJDK 21.
+Version 4.1 was built with build-tools 35.0.0 / platform android-37.0 / OpenJDK 21.
 
 ### Files
 
 ```
-AndroidManifest.xml            manifest (versionCode 4, versionName 4.0, minSdk 26, targetSdk 34)
+AndroidManifest.xml            manifest (versionCode 5, versionName 4.1, minSdk 26, targetSdk 34)
 build.sh                       aapt2 + javac + d8 + zipalign (+ optional apksigner)
 res/                           layouts, values (en + ru + night), fonts, widget provider info
+licenses/                      SIL OFL 1.1 texts for every bundled font
 src/com/minis/sysline/
   Widget.java                  AppWidgetProvider: render, fields, formatting, tap actions
   SettingsActivity.java        settings screen
@@ -117,7 +120,9 @@ apksigner verify --print-certs sysline-4.0.apk
 
 ## History
 
-Version 4.0 is the current source of truth. The original 1.x–3.x sources were lost; the
+Version 4.1 is the current source of truth: the font picker was rebuilt around six bundled
+families with Inter as the default, and the chosen font is applied both to the widget and to
+the settings screen itself. Version 4.0 was the previous release. The original 1.x–3.x sources were lost; the
 project was reconstructed by decompiling the author's own installed APK (jadx) and then
 extended with a new settings screen and this publication setup. Version 3.0 APKs were
 signed with a debug key, so moving to the release key above requires one reinstall.
@@ -130,7 +135,20 @@ the License, or (at your option) any later version — see [LICENSE](LICENSE) (G
 
 ## Credits
 
-- Bundled font **Nunito** (variable) — © 2014 The Nunito Project Authors,
-  licensed under the SIL Open Font License 1.1, see [OFL.txt](OFL.txt).
-  Source: <https://github.com/googlefonts/nunito>.
-- No third-party libraries.
+Bundled fonts, all licensed under the SIL Open Font License 1.1 (see [OFL.txt](OFL.txt)
+and the per-family files in [licenses/](licenses/)):
+
+| Font | Copyright | Source |
+|---|---|---|
+| **Inter** (default) | © 2020 The Inter Project Authors | <https://github.com/rsms/inter> |
+| **Nunito** | © 2014 The Nunito Project Authors | <https://github.com/googlefonts/nunito> |
+| **Jost** | © 2020 The Jost Project Authors | <https://github.com/indestructible-type/Jost> |
+| **Poppins** | © 2020 The Poppins Project Authors | <https://github.com/itfoundry/Poppins> |
+| **Literata** | © 2017 The Literata Project Authors | <https://github.com/googlefonts/literata> |
+| **Atkinson Hyperlegible** | © 2020 Braille Institute of America, Inc. | <https://www.brailleinstitute.org/freefont> |
+
+Note: Poppins and Atkinson Hyperlegible ship without Cyrillic glyphs, so with Russian widget
+text Android falls back to the system font for those characters. Inter, Nunito, Jost and
+Literata cover Cyrillic.
+
+No third-party libraries.

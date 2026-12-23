@@ -1,8 +1,17 @@
-Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+SysLine bundles the following fonts, all under the SIL Open Font License 1.1.
+Per-family license files: licenses/OFL-<Family>.txt
+
+Copyright notices:
+Inter:                 Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)
+Nunito:                Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+Jost:                  Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type)
+Poppins:               Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
+Literata:              Copyright 2017 The Literata Project Authors (https://github.com/googlefonts/literata)
+Atkinson Hyperlegible: Copyright 2020 Braille Institute of America, Inc.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://scripts.sil.org/OFL
 
 
 -----------------------------------------------------------

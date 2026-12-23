@@ -1,0 +1,1 @@
+Font picker: Inter is now the default font everywhere. Choose between Inter, Nunito, Jost, Poppins, Literata and Atkinson Hyperlegible, each row previewed in its own font. The chosen font is applied to the widget and to the settings screen.

@@ -33,6 +33,8 @@ public class Widget extends AppWidgetProvider {
     public static final String REFRESH = "com.minis.sysline.REFRESH";
     public static final String TAP = "com.minis.sysline.TAP";
     static final long WINDOW = 420;
+    /** Шрифт по умолчанию (v4.1): Inter. */
+    public static final String DEFAULT_FONT = "inter";
     public static final String[] FIELDS = {"ram_used", "ram_free", "disk", "card", "cpu", "freq", "bat", "temp", "net", "uptime", "alarm", "clock"};
     public static final String[] DEFAULT_ON = {"ram_used", "cpu", "disk", "card"};
 
@@ -132,11 +134,29 @@ public class Widget extends AppWidgetProvider {
      *   "serif"          -> 3 -> R.layout.widget_serif           (0x7f040006)
      *   "sans_medium"    -> 4 -> R.layout.widget_sans_medium     (0x7f040005)
      *   "sans_condensed" -> 5 -> R.layout.widget_sans_condensed  (0x7f040004)
-     *   прочее / null         -> R.layout.widget_sans            (0x7f040003)
+     *   прочее / null         -> R.layout.widget_inter           (v4.1: Inter по умолчанию)
+     *
+     * v4.1: добавлены ключи "inter", "jost", "poppins", "literata", "atkinson";
+     * старые ключи (sans/serif/mono/...) продолжают работать.
      */
     static int layoutFor(String str) {
         if (str == null) {
-            return R.layout.widget_sans;
+            return R.layout.widget_inter;
+        }
+        if ("inter".equals(str)) {
+            return R.layout.widget_inter;
+        }
+        if ("jost".equals(str)) {
+            return R.layout.widget_jost;
+        }
+        if ("poppins".equals(str)) {
+            return R.layout.widget_poppins;
+        }
+        if ("literata".equals(str)) {
+            return R.layout.widget_literata;
+        }
+        if ("atkinson".equals(str)) {
+            return R.layout.widget_atkinson;
         }
         if ("nunito".equals(str)) {
             return R.layout.widget_nunito;
@@ -156,7 +176,7 @@ public class Widget extends AppWidgetProvider {
         if ("sans_condensed".equals(str)) {
             return R.layout.widget_sans_condensed;
         }
-        return R.layout.widget_sans;
+        return R.layout.widget_inter;
     }
 
     static int dp(Context context, int i) {
@@ -169,7 +189,7 @@ public class Widget extends AppWidgetProvider {
      */
     static RemoteViews buildRemoteViews(Context context, SharedPreferences sharedPreferences, boolean preview) {
         int i2;
-        RemoteViews remoteViews = new RemoteViews(context.getPackageName(), layoutFor(sharedPreferences.getString("font", "sans")));
+        RemoteViews remoteViews = new RemoteViews(context.getPackageName(), layoutFor(sharedPreferences.getString("font", DEFAULT_FONT)));
         remoteViews.setTextViewText(R.id.line, buildText(context, sharedPreferences));
         remoteViews.setTextViewTextSize(R.id.line, 2, sharedPreferences.getInt("size", 15));
         // сдвиг: left = dp(max(0, shift + 3)) — как в установленной сборке fix2

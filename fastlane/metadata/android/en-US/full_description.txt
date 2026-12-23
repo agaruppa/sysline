@@ -10,7 +10,7 @@ Everything is read from values Android exposes without extra permissions — the
 
 Settings:
 * choose which lines to show, with a live preview
-* font: Nunito, Nunito Light, system Roboto, Roboto Condensed, Roboto Medium, Serif, Monospace
+* font: Inter (default), Nunito, Jost, Poppins, Literata, Atkinson Hyperlegible
 * text size 12–20 sp, alignment left / center / right, horizontal shift −24…+24 dp
 * theme: system, light or dark
 * single tap: refresh values, open settings, or open a chosen app; double tap always opens settings

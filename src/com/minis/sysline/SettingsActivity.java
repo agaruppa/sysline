@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -41,11 +42,17 @@ import java.util.List;
  */
 public class SettingsActivity extends Activity {
 
-    /** Ключи prefs "font" — те же, что понимает Widget.layoutFor. */
-    private static final String[] FONTS = {"sans", "sans_medium", "sans_condensed", "serif", "mono", "nunito", "nunito_light"};
+    /** Ключи prefs "font" — те же, что понимает Widget.layoutFor. Inter — по умолчанию с v4.1. */
+    private static final String[] FONTS = {"inter", "nunito", "jost", "poppins", "literata", "atkinson"};
     private static final int[] FONT_LABELS = {
+            R.string.font_inter, R.string.font_nunito, R.string.font_jost,
+            R.string.font_poppins, R.string.font_literata, R.string.font_atkinson};
+
+    /** Ключи v4.0, которых больше нет в списке выбора, но они остаются рабочими в prefs. */
+    private static final String[] LEGACY_FONTS = {"sans", "sans_medium", "sans_condensed", "serif", "mono", "nunito_light"};
+    private static final int[] LEGACY_LABELS = {
             R.string.font_sans, R.string.font_sans_medium, R.string.font_sans_condensed,
-            R.string.font_serif, R.string.font_mono, R.string.font_nunito, R.string.font_nunito_light};
+            R.string.font_serif, R.string.font_mono, R.string.font_nunito_light};
 
     private static final String[] ALIGNS = {"left", "center", "right"};
     private static final String[] THEMES = {"auto", "light", "dark"};
@@ -170,6 +177,7 @@ public class SettingsActivity extends Activity {
 
         buildCards();
         bindState();
+        applyFontToUi();
         renderPreview();
     }
 
@@ -178,7 +186,33 @@ public class SettingsActivity extends Activity {
         super.onResume();
         updateFieldValues();
         updateAppRow();
+        applyFontToUi();
         renderPreview();
+    }
+
+    /** Выбранный шрифт применяется ко всему интерфейсу настроек (кроме предпросмотра виджета). */
+    private void applyFontToUi() {
+        Typeface tf = Ui.typeface(this, currentFont());
+        View content = findViewById(android.R.id.content);
+        if (content != null) {
+            applyTypeface(content, tf, previewBox);
+        }
+    }
+
+    private static void applyTypeface(View v, Typeface tf, View skip) {
+        if (v == null || v == skip) {
+            return;
+        }
+        if (v instanceof TextView) {
+            ((TextView) v).setTypeface(tf);
+            return;
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                applyTypeface(g.getChildAt(i), tf, skip);
+            }
+        }
     }
 
     @Override
@@ -454,7 +488,7 @@ public class SettingsActivity extends Activity {
     // ------------------------------------------------------------------ состояние
 
     private void bindState() {
-        fontValue.setText(fontLabel(sp.getString("font", "sans")));
+        fontValue.setText(fontLabel(currentFont()));
         sizeRow.bind();
         shiftRow.bind();
         alignSeg.setSelected(Ui.indexOf(ALIGNS, sp.getString("align", "left")), false);
@@ -518,8 +552,21 @@ public class SettingsActivity extends Activity {
     }
 
     private String fontLabel(String key) {
-        int idx = Ui.indexOf(FONTS, key);
-        return getString(FONT_LABELS[idx]);
+        for (int i = 0; i < FONTS.length; i++) {
+            if (FONTS[i].equals(key)) {
+                return getString(FONT_LABELS[i]);
+            }
+        }
+        for (int i = 0; i < LEGACY_FONTS.length; i++) {
+            if (LEGACY_FONTS[i].equals(key)) {
+                return getString(LEGACY_LABELS[i]);
+            }
+        }
+        return getString(R.string.font_inter);
+    }
+
+    private String currentFont() {
+        return sp.getString("font", Widget.DEFAULT_FONT);
     }
 
     private String versionText() {
@@ -592,6 +639,10 @@ public class SettingsActivity extends Activity {
         d.setContentView(layoutRes);
         Window w = d.getWindow();
         if (w != null) {
+            // диалоги набираются тем же шрифтом, что и экран настроек
+            applyTypeface(w.getDecorView(), Ui.typeface(this, currentFont()), null);
+        }
+        if (w != null) {
             w.setBackgroundDrawable(new ColorDrawable(0));
             WindowManager.LayoutParams lp = w.getAttributes();
             lp.width = WindowManager.LayoutParams.MATCH_PARENT;
@@ -610,13 +661,18 @@ public class SettingsActivity extends Activity {
     private void showFontDialog() {
         final Dialog d = makeDialog(R.layout.dialog_font, true);
         LinearLayout list = (LinearLayout) d.findViewById(R.id.dialogList);
-        final String current = sp.getString("font", "sans");
+        final String current = currentFont();
+        String sample = getString(R.string.font_sample);
         for (int i = 0; i < FONTS.length; i++) {
             final String key = FONTS[i];
             View row = LayoutInflater.from(this).inflate(R.layout.item_font_row, list, false);
+            Typeface tf = Ui.typeface(this, key);
             TextView name = (TextView) row.findViewById(R.id.fontName);
             name.setText(FONT_LABELS[i]);
-            name.setTypeface(Ui.typeface(this, key));
+            name.setTypeface(tf);
+            TextView sampleView = (TextView) row.findViewById(R.id.fontSample);
+            sampleView.setText(sample);
+            sampleView.setTypeface(tf);
             ImageView check = (ImageView) row.findViewById(R.id.fontCheck);
             check.setVisibility(key.equals(current) ? View.VISIBLE : View.INVISIBLE);
             row.setOnClickListener(new View.OnClickListener() {
@@ -625,6 +681,7 @@ public class SettingsActivity extends Activity {
                     sp.edit().putString("font", key).apply();
                     fontValue.setText(fontLabel(key));
                     d.dismiss();
+                    applyFontToUi();
                     renderPreview();
                     Widget.refreshAll(SettingsActivity.this);
                 }
@@ -655,6 +712,7 @@ public class SettingsActivity extends Activity {
                 sp.edit().clear().apply();
                 overlay.clearOverrides();
                 bindState();
+                applyFontToUi();
                 renderPreview();
                 Widget.refreshAll(SettingsActivity.this);
             }

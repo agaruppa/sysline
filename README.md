@@ -1,4 +1,21 @@
-# SysLine
+English | [Русский](README.ru.md)
+
+<p align="center">
+  <img src="res/mipmap-xxhdpi/ic_launcher.png" width="96" height="96" alt="SysLine icon" />
+</p>
+
+<h1 align="center">SysLine</h1>
+
+<p align="center">
+  A tiny home-screen widget with live system numbers — RAM, storage, CPU, battery, uptime, traffic<br />
+  <sub>Six bundled fonts · no Gradle, no AndroidX, no dependencies, no permissions</sub>
+</p>
+
+<p align="center">
+  <a href="https://github.com/agaruppa/sysline/releases/latest"><img src="https://img.shields.io/github/v/release/agaruppa/sysline?label=Release&color=111111" alt="Latest Release" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue.svg" alt="License: GPL-3.0" /></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84" alt="Android 8.0+" />
+</p>
 
 A tiny home-screen widget that shows a few lines of live system numbers — RAM, free memory,
 storage, CPU load and frequency, battery, uptime, next alarm, traffic — in the font and
@@ -43,11 +60,13 @@ Values refresh every minute while the screen is on.
 
 ## Install
 
-**APK** — take the asset from [Releases](https://github.com/agaruppa/sysline/releases):
+**APK** — take the newest asset from [Releases](https://github.com/agaruppa/sysline/releases/latest):
 
 ```
-https://github.com/agaruppa/sysline/releases/download/v4.0/sysline-4.0.apk
+https://github.com/agaruppa/sysline/releases/latest
 ```
+
+The release page also carries the SHA-256 checksum of the APK.
 
 **F-Droid** — add the author's repository (F-Droid → Settings → Repositories → +):
 
@@ -115,7 +134,7 @@ Certificate SHA-256: c617a62f787b63f2c9d8608613649d006132b0164a3fc93a64f569ba5f2
 The keystore is **not** in this repository. Verify a downloaded APK with:
 
 ```sh
-apksigner verify --print-certs sysline-4.0.apk
+apksigner verify --print-certs sysline-4.1.apk
 ```
 
 ## History

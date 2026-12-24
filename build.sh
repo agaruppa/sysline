@@ -64,6 +64,18 @@ echo "== zipalign"
 "$BT/zipalign" -p -f 4 "$OUT/withdex.apk" "$OUT/aligned.apk"
 
 if [ -n "$KS" ]; then
+  # No password given on the command line: fall back to the Minis env-blob helper
+  # (/var/minis/shared/projects/signing/env-keys.sh reads env var SYSLINE).
+  # The value goes straight into a shell variable — never echoed, never logged.
+  if [ -z "$KS_PASS" ] && [ -z "$KS_PASS_FILE" ]; then
+    _envkeys=${ENV_KEYS_SH:-/var/minis/shared/projects/signing/env-keys.sh}
+    if [ -f "$_envkeys" ]; then
+      KS_PASS=$(sh "$_envkeys" get sysline store_password 2>/dev/null) || KS_PASS=""
+      if [ -n "$KS_PASS" ]; then
+        echo "== ks password: from env blob SYSLINE (env-keys.sh)"
+      fi
+    fi
+  fi
   if [ -z "$KS_PASS" ] && [ -n "$KS_PASS_FILE" ]; then
     KS_PASS=$(head -1 "$KS_PASS_FILE")
     export KS_PASS

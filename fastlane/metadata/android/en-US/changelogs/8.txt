@@ -1,0 +1,1 @@
+In auto mode the widget's day/night now follows Minis Launcher: the theme segment says "Minis Launcher", and the widget repaints as soon as the launcher theme changes. Without the launcher it falls back to the system dark mode. Manual Light/Dark are unchanged.

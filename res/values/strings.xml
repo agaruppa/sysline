@@ -67,7 +67,7 @@
     <string name="tap_settings">Open settings</string>
     <string name="tap_single">Single tap</string>
     <string name="theme">Theme</string>
-    <string name="theme_auto">System</string>
+    <string name="theme_auto">Like Minis Launcher</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
 
@@ -79,7 +79,7 @@
     <string name="slider_size_hint">12–20 sp</string>
     <string name="slider_shift_hint">−24…+24 dp · 0 — default</string>
     <string name="font_dialog_title">Font</string>
-    <string name="theme_note">The widget text colour follows the theme: white in dark, dark grey in light.</string>
+    <string name="theme_note">The widget text colour follows the theme: white in dark, dark grey in light. In auto mode day/night comes from Minis Launcher; without the launcher it falls back to the system dark mode.</string>
     <string name="grp_memory">Memory</string>
     <string name="grp_cpu">Processor</string>
     <string name="grp_battery">Battery</string>
@@ -99,7 +99,7 @@
     <string name="reset_no">Cancel</string>
     <string name="value_on">On</string>
     <string name="value_off">Off</string>
-    <string name="seg_system">System</string>
+    <string name="seg_system">Minis Launcher</string>
     <string name="seg_light">Light</string>
     <string name="seg_dark">Dark</string>
     <string name="seg_refresh">Refresh</string>

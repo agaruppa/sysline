@@ -67,7 +67,7 @@
     <string name="tap_settings">Открыть настройки</string>
     <string name="tap_single">Одиночное нажатие</string>
     <string name="theme">Тема</string>
-    <string name="theme_auto">Как в системе</string>
+    <string name="theme_auto">Как в Minis Launcher</string>
     <string name="theme_dark">Тёмная</string>
     <string name="theme_light">Светлая</string>
 
@@ -79,7 +79,7 @@
     <string name="slider_size_hint">12–20 sp</string>
     <string name="slider_shift_hint">−24…+24 dp · 0 — по умолчанию</string>
     <string name="font_dialog_title">Шрифт</string>
-    <string name="theme_note">Цвет текста виджета берётся из темы: белый в тёмной, тёмно-серый в светлой.</string>
+    <string name="theme_note">Цвет текста виджета берётся из темы: белый в тёмной, тёмно-серый в светлой. В режиме «авто» день и ночь берутся из Minis Launcher; если лончера нет — из системной тёмной темы.</string>
     <string name="grp_memory">Память</string>
     <string name="grp_cpu">Процессор</string>
     <string name="grp_battery">Батарея</string>
@@ -99,7 +99,7 @@
     <string name="reset_no">Отмена</string>
     <string name="value_on">Вкл</string>
     <string name="value_off">Выкл</string>
-    <string name="seg_system">Система</string>
+    <string name="seg_system">Как в Minis Launcher</string>
     <string name="seg_light">Светлая</string>
     <string name="seg_dark">Тёмная</string>
     <string name="seg_refresh">Обновить</string>

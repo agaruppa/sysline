@@ -28,7 +28,7 @@ storage, CPU load and frequency, battery, uptime, next alarm, traffic — in the
 alignment you like. No Gradle, no AndroidX, no dependencies, no permissions.
 
 - Package: `com.minis.sysline`
-- Version: 4.3 (versionCode 7)
+- Version: 4.4 (versionCode 8)
 - Min Android: 8.0 (API 26), targetSdk 34
 - License: GPL-3.0-only
 - Size: ~1.7 MB (six bundled fonts)
@@ -57,7 +57,7 @@ requests **no permissions at all** and has no internet access.
   Atkinson Hyperlegible), each row in the picker previews its own font; while Minis Launcher
   is installed its font wins (see below), text size (12–20 sp),
   alignment (left / center / right),
-  horizontal shift (−24…+24 dp, 0 = default), theme (system / light / dark).
+  horizontal shift (−24…+24 dp, 0 = default), theme (Minis Launcher / light / dark).
 - **On tap** — single tap action: refresh values, open settings, or open a chosen app
   (with an app picker and search). Double tap always opens settings; the right edge of the
   widget opens settings too.
@@ -87,6 +87,23 @@ the **family only, never the size**:
 - The provider query is throttled to at most once per second, so a burst of widget refreshes
   does not hammer the launcher's content provider; the launcher's own change notification
   still goes through immediately.
+
+### Day/night from Minis Launcher (4.4)
+
+The theme setting has three segments: **Minis Launcher** (auto), **Light**, **Dark**.
+
+- In auto mode SysLine reads the `dark` column (1/0) from
+  `content://io.github.agaruppa.minislauncher.theme/v1/theme` — the same launcher provider that
+  supplies the font. Dark → white widget text, light → dark grey.
+- The flag is cached in preferences and the provider is queried at most once per second; the
+  launcher's `notifyChange` (on `.../theme` or `.../v1/theme`) goes through immediately and
+  repaints the widget.
+- The launcher itself usually runs in "follow the system" mode, so night falls by the Android
+  schedule. On a system day/night change (`ComponentCallbacks.onConfigurationChanged`) SysLine
+  drops the cached flag, re-reads the `dark` column from the launcher and repaints the widget.
+- No launcher, no provider, no `dark` column or any error → SysLine falls back to the system
+  dark mode (`Configuration.UI_MODE_NIGHT_MASK`).
+- Manual **Light** and **Dark** never consult the launcher and behave exactly as before.
 
 ## Install
 
@@ -126,11 +143,11 @@ Requirements:
 - `d8` is taken from `$BT/d8` or, in build-tools 36+, from `$BT/lib/d8.jar` via `java -cp`.
 - `zipalign` from build-tools, with a `python3` fallback (`ZIPALIGN_PY=`).
 
-The script writes `SysLine-4.3.apk` (unsigned). To sign in the same run:
+The script writes `SysLine-4.4.apk` (unsigned). To sign in the same run:
 
 ```sh
 KS=/path/sysline-release.p12 KS_PASS_FILE=/path/.keypass KS_ALIAS=sysline \
-  NAME=sysline-4.3.apk sh build.sh
+  NAME=sysline-4.4.apk sh build.sh
 ```
 
 `KS_PASS` (env) may be given instead of `KS_PASS_FILE`. Signing uses APK Signature Scheme
@@ -138,7 +155,7 @@ v1 + v2 + v3. Never commit a keystore or its password — see `.gitignore`.
 
 Version 4.0 was built and signed with build-tools 37.0.0 / platform android-37.0 / OpenJDK 21.
 Version 4.1 was built with build-tools 35.0.0 / platform android-37.0 / OpenJDK 21.
-Version 4.2 and 4.3 were built with build-tools 36.0.0 / platform android-36 / OpenJDK 21 on an
+Versions 4.2, 4.3 and 4.4 were built with build-tools 36.0.0 / platform android-36 / OpenJDK 21 on an
 aarch64 Linux host (`d8` via `$BT/lib/d8.jar`).
 The 4.1 sources also carry the app icon from the owner's icon set v2 (adaptive icon with a
 solid `#13262D` background, a monochrome layer for themed icons on Android 13+, and legacy
@@ -147,7 +164,7 @@ PNG launcher icons in all five densities).
 ### Files
 
 ```
-AndroidManifest.xml            manifest (versionCode 7, versionName 4.3, minSdk 26, targetSdk 34)
+AndroidManifest.xml            manifest (versionCode 8, versionName 4.4, minSdk 26, targetSdk 34)
 build.sh                       aapt2 + javac + d8 + zipalign (+ optional apksigner)
 res/                           layouts, values (en + ru + night), fonts, widget provider info
 res/mipmap-anydpi-v26/         adaptive launcher icon (background @color/ic_launcher_background
@@ -157,6 +174,7 @@ licenses/                      SIL OFL 1.1 texts for every bundled font
 src/com/minis/sysline/
   Widget.java                  AppWidgetProvider: render, fields, formatting, tap actions
   LauncherFont.java            Minis Launcher font provider client (sync by font_hash, TTF cache)
+  LauncherTheme.java           Minis Launcher day/night flag client (column dark, 1 s throttle)
   SysLineApp.java              Application: ContentObserver on the launcher theme provider
   SettingsActivity.java        settings screen
   M3Slider.java, M3Switch.java, SegmentedControl.java, PrefsOverlay.java, Ui.java
@@ -176,12 +194,12 @@ Certificate SHA-256: c617a62f787b63f2c9d8608613649d006132b0164a3fc93a64f569ba5f2
 The keystore is **not** in this repository. Verify a downloaded APK with:
 
 ```sh
-apksigner verify --print-certs sysline-4.3.apk
+apksigner verify --print-certs sysline-4.4.apk
 ```
 
 ## History
 
-Version 4.3 is the current source of truth: the settings preview is redrawn once the preview
+Version 4.4 is the current source of truth: in auto mode the widget's day/night follows Minis Launcher (column `dark` from `.../v1/theme`, cached and throttled to one query per second, with the system dark mode as a fallback when the launcher is absent), the theme segment says "Minis Launcher" and the widget repaints on the launcher's change notification and, on a system day/night change, the cached flag is dropped and the launcher re-read (fallback: system dark mode). Version 4.3: the settings preview is redrawn once the preview
 box has a real width (so it matches the widget scale), the font section says that the font
 follows Minis Launcher while it is active, and the launcher provider is queried at most once a
 second. Version 4.2: SysLine takes its typeface from Minis Launcher

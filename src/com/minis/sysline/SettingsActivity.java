@@ -166,6 +166,7 @@ public class SettingsActivity extends Activity {
         sp = getSharedPreferences(Widget.PREF, 0);
         overlay = new PrefsOverlay(sp);
         LauncherFont.sync(this); // v4.2: шрифт из Minis Launcher
+        LauncherTheme.sync(this); // v4.4: день/ночь из Minis Launcher (theme=auto)
         setContentView(R.layout.activity_settings);
 
         scroll = (ScrollView) findViewById(R.id.scroll);
@@ -192,6 +193,7 @@ public class SettingsActivity extends Activity {
     protected void onResume() {
         super.onResume();
         LauncherFont.sync(this); // v4.2: шрифт из Minis Launcher мог смениться
+        LauncherTheme.sync(this); // v4.4: тема лончера могла смениться
         updateFieldValues();
         updateAppRow();
         applyFontToUi();

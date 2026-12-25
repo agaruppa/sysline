@@ -66,6 +66,8 @@ public class Widget extends AppWidgetProvider {
         super.onReceive(context, intent);
         // v4.2: перед обновлением сверяем шрифт Minis Launcher
         LauncherFont.sync(context);
+        // v4.4: и день/ночь лончера (режим theme=auto)
+        LauncherTheme.sync(context);
         if (REFRESH.equals(intent.getAction())) {
             refreshAll(context);
         } else if (TAP.equals(intent.getAction())) {
@@ -352,6 +354,7 @@ public class Widget extends AppWidgetProvider {
 
     static void render(Context context, AppWidgetManager appWidgetManager, int i) {
         LauncherFont.sync(context);
+        LauncherTheme.sync(context);
         SharedPreferences sharedPreferences = context.getSharedPreferences(PREF, 0);
         appWidgetManager.updateAppWidget(i, buildRemoteViews(context, sharedPreferences, false, i));
     }
@@ -361,7 +364,12 @@ public class Widget extends AppWidgetProvider {
         if ("dark".equals(string)) {
             return -1;
         }
-        if (!"light".equals(string) && (context.getResources().getConfiguration().uiMode & 48) == 32) {
+        if ("light".equals(string)) {
+            return Color.parseColor("#202124");
+        }
+        // v4.4: auto — день/ночь из Minis Launcher, без лончера — системная ночь.
+        // Флаг кэширован (LauncherTheme.sync), binder-запроса здесь нет.
+        if (LauncherTheme.isDark(context)) {
             return -1;
         }
         return Color.parseColor("#202124");

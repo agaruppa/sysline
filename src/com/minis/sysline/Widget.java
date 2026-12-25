@@ -12,13 +12,23 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.net.TrafficStats;
+import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.StatFs;
 import android.os.SystemClock;
+import android.text.Layout;
+import android.text.StaticLayout;
+import android.text.TextPaint;
+import android.text.TextUtils;
+import android.util.DisplayMetrics;
+import android.util.TypedValue;
 import android.widget.RemoteViews;
 import java.io.BufferedReader;
 import java.io.File;
@@ -45,9 +55,17 @@ public class Widget extends AppWidgetProvider {
         }
     }
 
+    @Override // android.appwidget.AppWidgetProvider
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager,
+                                          int appWidgetId, Bundle newOptions) {
+        render(context, appWidgetManager, appWidgetId);
+    }
+
     @Override // android.appwidget.AppWidgetProvider, android.content.BroadcastReceiver
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
+        // v4.2: перед обновлением сверяем шрифт Minis Launcher
+        LauncherFont.sync(context);
         if (REFRESH.equals(intent.getAction())) {
             refreshAll(context);
         } else if (TAP.equals(intent.getAction())) {
@@ -188,7 +206,25 @@ public class Widget extends AppWidgetProvider {
      * (для живого предпросмотра на экране настроек).
      */
     static RemoteViews buildRemoteViews(Context context, SharedPreferences sharedPreferences, boolean preview) {
+        return buildRemoteViews(context, sharedPreferences, preview, -1);
+    }
+
+    static RemoteViews buildRemoteViews(Context context, SharedPreferences sharedPreferences, boolean preview, int widgetId) {
+        return buildRemoteViews(context, sharedPreferences, preview, widgetId, 0);
+    }
+
+    /**
+     * @param widthPxOverride ширина области виджета в px (для живого предпросмотра в настройках);
+     *                        0 — взять из опций виджета или из размеров экрана.
+     */
+    static RemoteViews buildRemoteViews(Context context, SharedPreferences sharedPreferences, boolean preview,
+                                        int widgetId, int widthPxOverride) {
         int i2;
+        // v4.2: шрифт Minis Launcher (если он есть) — рисуем текст в Bitmap.
+        Typeface launcher = LauncherFont.typeface(context);
+        if (launcher != null) {
+            return buildBitmapRemoteViews(context, sharedPreferences, preview, widgetId, launcher, widthPxOverride);
+        }
         RemoteViews remoteViews = new RemoteViews(context.getPackageName(), layoutFor(sharedPreferences.getString("font", DEFAULT_FONT)));
         remoteViews.setTextViewText(R.id.line, buildText(context, sharedPreferences));
         remoteViews.setTextViewTextSize(R.id.line, 2, sharedPreferences.getInt("size", 15));
@@ -209,9 +245,115 @@ public class Widget extends AppWidgetProvider {
         return remoteViews;
     }
 
+    /**
+     * Виджет со шрифтом Minis Launcher: RemoteViews не умеет Typeface, поэтому текст
+     * рисуется в Bitmap тем же кеглем/цветом/выравниванием и кладётся в ImageView.
+     */
+    static RemoteViews buildBitmapRemoteViews(Context context, SharedPreferences sharedPreferences,
+                                              boolean preview, int widgetId, Typeface tf, int widthPxOverride) {
+        RemoteViews remoteViews = new RemoteViews(context.getPackageName(), R.layout.widget_bitmap);
+        int padLeft = dp(context, Math.max(0, sharedPreferences.getInt("shift", 0) + 3));
+        int padRight = dp(context, 8);
+        int padTop = dp(context, 2);
+        int padBottom = dp(context, 2);
+        int gear = dp(context, 24);
+        int chrome = padLeft + padRight + gear;
+        int width;
+        if (widthPxOverride > 0) {
+            width = widthPxOverride - chrome;
+            int min = dp(context, 60);
+            if (width < min) {
+                width = min;
+            }
+        } else {
+            width = textWidthPx(context, widgetId, chrome);
+        }
+        Bitmap bmp = renderTextBitmap(context, buildText(context, sharedPreferences), tf,
+                sharedPreferences.getInt("size", 15), colorFor(context, sharedPreferences),
+                sharedPreferences.getString("align", "left"), width);
+        remoteViews.setImageViewBitmap(R.id.line, bmp);
+        remoteViews.setViewPadding(R.id.root, padLeft, padTop, padRight, padBottom);
+        if (!preview) {
+            remoteViews.setOnClickPendingIntent(R.id.line, mainIntent(context));
+            remoteViews.setOnClickPendingIntent(R.id.gear, gearIntent(context));
+        }
+        return remoteViews;
+    }
+
+    /** Ширина области текста в px: из опций виджета (dp), иначе — экран. */
+    static int textWidthPx(Context context, int widgetId, int chromePx) {
+        DisplayMetrics dm = context.getResources().getDisplayMetrics();
+        int widthDp = 0;
+        if (widgetId >= 0) {
+            try {
+                Bundle b = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetId);
+                if (b != null) {
+                    widthDp = b.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        int widthPx;
+        if (widthDp > 0) {
+            widthPx = (int) (widthDp * dm.density + 0.5f);
+        } else {
+            widthPx = dm.widthPixels;
+        }
+        widthPx -= chromePx;
+        int min = dp(context, 60);
+        return widthPx < min ? min : widthPx;
+    }
+
+    /** Рисует текст виджета в Bitmap: кегль sp, цвет, выравнивание, 2 строки, обрезка с конца. */
+    static Bitmap renderTextBitmap(Context context, String text, Typeface tf, int sizeSp, int color,
+                                   String align, int widthPx) {
+        if (text == null) {
+            text = "";
+        }
+        DisplayMetrics dm = context.getResources().getDisplayMetrics();
+        float sizePx = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, dm);
+        TextPaint paint = new TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        paint.setTypeface(tf);
+        paint.setTextSize(sizePx);
+        paint.setColor(color);
+        try {
+            // как в layout-ах виджетов: полужирное начертание вариативного шрифта
+            paint.setFontVariationSettings("'wght' 600");
+        } catch (Throwable ignored) {
+            // не вариативный шрифт — обычное начертание
+        }
+        Layout.Alignment la = Layout.Alignment.ALIGN_NORMAL;
+        if ("center".equals(align)) {
+            la = Layout.Alignment.ALIGN_CENTER;
+        } else if ("right".equals(align)) {
+            la = Layout.Alignment.ALIGN_OPPOSITE;
+        }
+        if (widthPx < 1) {
+            widthPx = 1;
+        }
+        StaticLayout layout = StaticLayout.Builder
+                .obtain(text, 0, text.length(), paint, widthPx)
+                .setAlignment(la)
+                .setLineSpacing(dp(context, 1), 1f)
+                .setIncludePad(false)
+                .setMaxLines(2)
+                .setEllipsize(TextUtils.TruncateAt.END)
+                .setEllipsizedWidth(widthPx)
+                .build();
+        int h = layout.getHeight();
+        if (h < 1) {
+            h = 1;
+        }
+        Bitmap bmp = Bitmap.createBitmap(widthPx, h, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bmp);
+        layout.draw(canvas);
+        return bmp;
+    }
+
     static void render(Context context, AppWidgetManager appWidgetManager, int i) {
+        LauncherFont.sync(context);
         SharedPreferences sharedPreferences = context.getSharedPreferences(PREF, 0);
-        appWidgetManager.updateAppWidget(i, buildRemoteViews(context, sharedPreferences, false));
+        appWidgetManager.updateAppWidget(i, buildRemoteViews(context, sharedPreferences, false, i));
     }
 
     static int colorFor(Context context, SharedPreferences sharedPreferences) {

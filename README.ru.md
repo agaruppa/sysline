@@ -8,7 +8,7 @@
 
 <p align="center">
   Крошечный виджет на главный экран с живыми системными цифрами — память, накопитель, процессор, батарея, аптайм, трафик<br />
-  <sub>Шесть встроенных шрифтов · без Gradle, без AndroidX, без зависимостей, без разрешений</sub>
+  <sub>Шесть встроенных шрифтов · подхватывает шрифт Minis Launcher · без Gradle, без AndroidX, без зависимостей, без разрешений</sub>
 </p>
 
 <p align="center">
@@ -29,10 +29,10 @@
 AndroidX, ни зависимостей, ни разрешений.
 
 - Пакет: `com.minis.sysline`
-- Версия: 4.1 (versionCode 5)
+- Версия: 4.2 (versionCode 6)
 - Минимальный Android: 8.0 (API 26), targetSdk 34
 - Лицензия: GPL-3.0-only
-- Размер: ~1,3 МБ (шесть встроенных шрифтов)
+- Размер: ~1,7 МБ (шесть встроенных шрифтов)
 
 ![Виджет SysLine на главном экране](docs/screenshot-home.png)
 
@@ -55,7 +55,8 @@ AndroidX, ни зависимостей, ни разрешений.
 
 - **Что показывать** — сгруппированный список полей с переключателями и живой предпросмотр.
 - **Внешний вид** — шрифт (**Inter** по умолчанию; Nunito, Jost, Poppins, Literata,
-  Atkinson Hyperlegible), каждая строка в списке выбора показывает собственный шрифт, размер
+  Atkinson Hyperlegible), каждая строка в списке выбора показывает собственный шрифт; если
+  установлен Minis Launcher, побеждает его шрифт (см. ниже), размер
   текста (12–20 sp), выравнивание (слева / по центру / справа),
   горизонтальный сдвиг (−24…+24 dp, 0 = по умолчанию), тема (системная / светлая / тёмная).
 - **По нажатию** — действие одиночного нажатия: обновить значения, открыть настройки или открыть
@@ -64,6 +65,24 @@ AndroidX, ни зависимостей, ни разрешений.
 - **О программе** — версия, ссылка на исходники, лицензия, атрибуция шрифтов и «Сбросить настройки».
 
 Значения обновляются раз в минуту, пока экран включён.
+
+### Шрифт из Minis Launcher (4.2)
+
+SysLine берёт гарнитуру у лончера — так же, как Minis Weather берёт у него цвета.
+Только **гарнитуру, размеры не меняются**:
+
+- При каждом обновлении виджета, при открытии настроек и по сигналу лончера
+  (`ContentObserver` на `content://io.github.agaruppa.minislauncher.theme` и `.../v1/font`)
+  SysLine читает `font_id / font_name / font_hash` из
+  `content://io.github.agaruppa.minislauncher.theme/v1/font`.
+- Если `font_hash` не совпал с закэшированным, TTF скачивается из `.../v1/font/file`,
+  сверяется с `font_hash` (SHA-256) и копируется в `filesDir/launcher_font.ttf`; после этого
+  перерисовываются виджет и экран настроек.
+- `font_id="system"` — системный шрифт по умолчанию. Если лончера нет или файл не читается,
+  SysLine остаётся на своих встроенных шрифтах (выбор в настройках).
+- Текст виджета рисуется в `Bitmap` (`Canvas`/`StaticLayout`) нужным `Typeface`: в
+  `RemoteViews` гарнитуру у `TextView` задать нельзя. Размеры, цвета, выравнивание, отступы и
+  обрезка по двум строкам остались прежними.
 
 ## Установка
 
@@ -99,13 +118,15 @@ SDK=/opt/android-sdk sh build.sh
 - Android SDK с `build-tools` и одной платформой (`android.jar`); скрипт берёт самые новые из
   установленных, либо задайте `BT=` / `PLATFORM=` вручную.
 - JDK 11+ (рекомендуется JDK 17). `javac -source 8 -target 8 -bootclasspath android.jar`.
-- `zip` в `PATH`.
+- `zip` в `PATH` (если его нет, `classes.dex` добавляется через `zipfile` из `python3`).
+- `d8` берётся из `$BT/d8` или, в build-tools 36+, из `$BT/lib/d8.jar` через `java -cp`.
+- `zipalign` из build-tools, с запасным вариантом на `python3` (`ZIPALIGN_PY=`).
 
-Скрипт пишет `SysLine-4.1.apk` (без подписи). Чтобы подписать в том же запуске:
+Скрипт пишет `SysLine-4.2.apk` (без подписи). Чтобы подписать в том же запуске:
 
 ```sh
 KS=/path/sysline-release.p12 KS_PASS_FILE=/path/.keypass KS_ALIAS=sysline \
-  NAME=sysline-4.1.apk sh build.sh
+  NAME=sysline-4.2.apk sh build.sh
 ```
 
 Вместо `KS_PASS_FILE` можно задать `KS_PASS` (переменная окружения). Подпись — по схемам APK
@@ -113,13 +134,15 @@ Signature Scheme v1 + v2 + v3. Никогда не коммитьте keystore �
 
 Версия 4.0 собрана и подписана с build-tools 37.0.0 / платформой android-37.0 / OpenJDK 21.
 Версия 4.1 собрана с build-tools 35.0.0 / платформой android-37.0 / OpenJDK 21.
+Версия 4.2 собрана с build-tools 36.0.0 / платформой android-36 / OpenJDK 21 на aarch64-хосте
+(`d8` через `$BT/lib/d8.jar`).
 В исходниках 4.1 иконка приложения — из набора владельца v2: адаптивная (фон сплошной `#13262D`,
 слой monochrome для тематических иконок Android 13+) и legacy PNG во всех пяти плотностях.
 
 ### Файлы
 
 ```
-AndroidManifest.xml            манифест (versionCode 5, versionName 4.1, minSdk 26, targetSdk 34)
+AndroidManifest.xml            манифест (versionCode 6, versionName 4.2, minSdk 26, targetSdk 34)
 build.sh                       aapt2 + javac + d8 + zipalign (+ необязательный apksigner)
 res/                           разметки, values (en + ru + night), шрифты, провайдер виджета
 res/mipmap-anydpi-v26/         адаптивная иконка (фон @color/ic_launcher_background #13262D,
@@ -128,6 +151,8 @@ res/mipmap-{m,h,xh,xxh,xxxh}dpi/  legacy ic_launcher.png / ic_launcher_round.png
 licenses/                      тексты SIL OFL 1.1 для каждого встроенного шрифта
 src/com/minis/sysline/
   Widget.java                  AppWidgetProvider: отрисовка, поля, форматирование, действия по нажатию
+  LauncherFont.java            клиент провайдера шрифта Minis Launcher (сверка по font_hash, кэш TTF)
+  SysLineApp.java              Application: ContentObserver на провайдер темы лончера
   SettingsActivity.java        экран настроек
   M3Slider.java, M3Switch.java, SegmentedControl.java, PrefsOverlay.java, Ui.java
                                небольшие самодельные контролы в духе Material 3 (без AndroidX)
@@ -146,14 +171,16 @@ Certificate SHA-256: c617a62f787b63f2c9d8608613649d006132b0164a3fc93a64f569ba5f2
 Keystore **не** лежит в этом репозитории. Проверить скачанный APK:
 
 ```sh
-apksigner verify --print-certs sysline-4.1.apk
+apksigner verify --print-certs sysline-4.2.apk
 ```
 
 ## История
 
-Версия 4.1 — актуальный источник правды: выбор шрифта переписан вокруг шести встроенных
-семейств с Inter по умолчанию, и выбранный шрифт применяется и к виджету, и к самому экрану
-настроек. Версия 4.0 была предыдущим релизом. Исходники 1.x–3.x были утеряны; проект
+Версия 4.2 — актуальный источник правды: SysLine подхватывает гарнитуру Minis Launcher
+(сверка по `font_hash`, копия TTF в `filesDir`) и применяет её к виджету и к экрану настроек,
+оставляя встроенные шрифты запасными; текст виджета для этого рисуется в bitmap.
+Версия 4.1 переписала выбор шрифта вокруг шести встроенных семейств с Inter по умолчанию,
+и выбранный шрифт применялся и к виджету, и к самому экрану настроек. Версия 4.0 была предыдущим релизом. Исходники 1.x–3.x были утеряны; проект
 восстановлен декомпиляцией собственного установленного APK автора (jadx), а затем расширен
 новым экраном настроек и этой публикацией. APK версии 3.0 были подписаны отладочным ключом,
 поэтому переход на релизный ключ выше требует одной переустановки.

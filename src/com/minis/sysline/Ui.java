@@ -23,8 +23,20 @@ final class Ui {
         return c.getResources().getColor(resId, c.getTheme());
     }
 
-    /** Шрифт по ключу настройки "font" (тот же набор, что в Widget.layoutFor). */
+    /**
+     * Шрифт интерфейса: с v4.2 приоритет у шрифта Minis Launcher
+     * (если лончера нет — собственный шрифт по ключу настройки "font").
+     */
     static Typeface typeface(Context c, String font) {
+        Typeface launcher = LauncherFont.typeface(c);
+        if (launcher != null) {
+            return launcher;
+        }
+        return typefaceOwn(c, font);
+    }
+
+    /** Собственный шрифт приложения по ключу настройки "font" (тот же набор, что в Widget.layoutFor). */
+    static Typeface typefaceOwn(Context c, String font) {
         if ("serif".equals(font)) {
             return Typeface.create("serif", Typeface.NORMAL);
         }

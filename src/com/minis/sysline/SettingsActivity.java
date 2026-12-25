@@ -160,6 +160,7 @@ public class SettingsActivity extends Activity {
         super.onCreate(savedInstanceState);
         sp = getSharedPreferences(Widget.PREF, 0);
         overlay = new PrefsOverlay(sp);
+        LauncherFont.sync(this); // v4.2: шрифт из Minis Launcher
         setContentView(R.layout.activity_settings);
 
         scroll = (ScrollView) findViewById(R.id.scroll);
@@ -184,6 +185,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        LauncherFont.sync(this); // v4.2: шрифт из Minis Launcher мог смениться
         updateFieldValues();
         updateAppRow();
         applyFontToUi();
@@ -600,7 +602,8 @@ public class SettingsActivity extends Activity {
             return;
         }
         try {
-            android.widget.RemoteViews rv = Widget.buildRemoteViews(this, overlay, true);
+            int w = previewBox.getWidth() - previewBox.getPaddingLeft() - previewBox.getPaddingRight();
+            android.widget.RemoteViews rv = Widget.buildRemoteViews(this, overlay, true, -1, w);
             previewBox.removeAllViews();
             View v = rv.apply(this, previewBox);
             if (v != null && v.getParent() == null) {
@@ -666,7 +669,8 @@ public class SettingsActivity extends Activity {
         for (int i = 0; i < FONTS.length; i++) {
             final String key = FONTS[i];
             View row = LayoutInflater.from(this).inflate(R.layout.item_font_row, list, false);
-            Typeface tf = Ui.typeface(this, key);
+            // строки выбора показывают собственные шрифты приложения, даже если активен шрифт лончера
+            Typeface tf = Ui.typefaceOwn(this, key);
             TextView name = (TextView) row.findViewById(R.id.fontName);
             name.setText(FONT_LABELS[i]);
             name.setTypeface(tf);

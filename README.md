@@ -8,7 +8,7 @@ English | [Русский](README.ru.md)
 
 <p align="center">
   A tiny home-screen widget with live system numbers — RAM, storage, CPU, battery, uptime, traffic<br />
-  <sub>Six bundled fonts · no Gradle, no AndroidX, no dependencies, no permissions</sub>
+  <sub>Six bundled fonts · follows the Minis Launcher font · no Gradle, no AndroidX, no dependencies, no permissions</sub>
 </p>
 
 <p align="center">
@@ -28,10 +28,10 @@ storage, CPU load and frequency, battery, uptime, next alarm, traffic — in the
 alignment you like. No Gradle, no AndroidX, no dependencies, no permissions.
 
 - Package: `com.minis.sysline`
-- Version: 4.1 (versionCode 5)
+- Version: 4.2 (versionCode 6)
 - Min Android: 8.0 (API 26), targetSdk 34
 - License: GPL-3.0-only
-- Size: ~1.3 MB (six bundled fonts)
+- Size: ~1.7 MB (six bundled fonts)
 
 ![SysLine widget on the home screen](docs/screenshot-home.png)
 
@@ -54,7 +54,8 @@ requests **no permissions at all** and has no internet access.
 
 - **What to show** — grouped list of fields with switches, plus a live preview.
 - **Appearance** — font (**Inter** by default; Nunito, Jost, Poppins, Literata,
-  Atkinson Hyperlegible), each row in the picker previews its own font, text size (12–20 sp),
+  Atkinson Hyperlegible), each row in the picker previews its own font; while Minis Launcher
+  is installed its font wins (see below), text size (12–20 sp),
   alignment (left / center / right),
   horizontal shift (−24…+24 dp, 0 = default), theme (system / light / dark).
 - **On tap** — single tap action: refresh values, open settings, or open a chosen app
@@ -63,6 +64,24 @@ requests **no permissions at all** and has no internet access.
 - **About** — version, source link, license, font credit, and "Reset settings".
 
 Values refresh every minute while the screen is on.
+
+### Font from Minis Launcher (4.2)
+
+SysLine follows the launcher's typeface the same way Minis Weather follows its colours —
+the **family only, never the size**:
+
+- On every widget update, when the settings screen opens and whenever the launcher notifies a
+  change (`ContentObserver` on `content://io.github.agaruppa.minislauncher.theme` and
+  `.../v1/font`), SysLine reads `font_id / font_name / font_hash` from
+  `content://io.github.agaruppa.minislauncher.theme/v1/font`.
+- If `font_hash` differs from the cached one, the TTF is streamed from
+  `.../v1/font/file`, verified against `font_hash` (SHA-256) and copied to
+  `filesDir/launcher_font.ttf`; the widget and the settings screen are then redrawn.
+- `font_id="system"` means the system default typeface. If the launcher is not installed or the
+  file cannot be read, SysLine falls back to its own bundled fonts (the picker above).
+- The widget text is drawn into a `Bitmap` with `Canvas.drawText`/`StaticLayout` using that
+  `Typeface` (a `RemoteViews` `TextView` cannot carry a typeface); sizes, colours, alignment,
+  padding and the two-line ellipsis stay exactly as before.
 
 ## Install
 
@@ -98,13 +117,15 @@ Requirements:
 - Android SDK with `build-tools` and one platform (`android.jar`); the script picks the
   newest installed ones, or use `BT=` / `PLATFORM=` to pin them.
 - JDK 11+ (JDK 17 recommended). `javac -source 8 -target 8 -bootclasspath android.jar`.
-- `zip` in `PATH`.
+- `zip` in `PATH` (if missing, `classes.dex` is added with `python3`'s `zipfile`).
+- `d8` is taken from `$BT/d8` or, in build-tools 36+, from `$BT/lib/d8.jar` via `java -cp`.
+- `zipalign` from build-tools, with a `python3` fallback (`ZIPALIGN_PY=`).
 
-The script writes `SysLine-4.1.apk` (unsigned). To sign in the same run:
+The script writes `SysLine-4.2.apk` (unsigned). To sign in the same run:
 
 ```sh
 KS=/path/sysline-release.p12 KS_PASS_FILE=/path/.keypass KS_ALIAS=sysline \
-  NAME=sysline-4.1.apk sh build.sh
+  NAME=sysline-4.2.apk sh build.sh
 ```
 
 `KS_PASS` (env) may be given instead of `KS_PASS_FILE`. Signing uses APK Signature Scheme
@@ -112,6 +133,8 @@ v1 + v2 + v3. Never commit a keystore or its password — see `.gitignore`.
 
 Version 4.0 was built and signed with build-tools 37.0.0 / platform android-37.0 / OpenJDK 21.
 Version 4.1 was built with build-tools 35.0.0 / platform android-37.0 / OpenJDK 21.
+Version 4.2 was built with build-tools 36.0.0 / platform android-36 / OpenJDK 21 on an
+aarch64 Linux host (`d8` via `$BT/lib/d8.jar`).
 The 4.1 sources also carry the app icon from the owner's icon set v2 (adaptive icon with a
 solid `#13262D` background, a monochrome layer for themed icons on Android 13+, and legacy
 PNG launcher icons in all five densities).
@@ -119,7 +142,7 @@ PNG launcher icons in all five densities).
 ### Files
 
 ```
-AndroidManifest.xml            manifest (versionCode 5, versionName 4.1, minSdk 26, targetSdk 34)
+AndroidManifest.xml            manifest (versionCode 6, versionName 4.2, minSdk 26, targetSdk 34)
 build.sh                       aapt2 + javac + d8 + zipalign (+ optional apksigner)
 res/                           layouts, values (en + ru + night), fonts, widget provider info
 res/mipmap-anydpi-v26/         adaptive launcher icon (background @color/ic_launcher_background
@@ -128,6 +151,8 @@ res/mipmap-{m,h,xh,xxh,xxxh}dpi/  legacy ic_launcher.png / ic_launcher_round.png
 licenses/                      SIL OFL 1.1 texts for every bundled font
 src/com/minis/sysline/
   Widget.java                  AppWidgetProvider: render, fields, formatting, tap actions
+  LauncherFont.java            Minis Launcher font provider client (sync by font_hash, TTF cache)
+  SysLineApp.java              Application: ContentObserver on the launcher theme provider
   SettingsActivity.java        settings screen
   M3Slider.java, M3Switch.java, SegmentedControl.java, PrefsOverlay.java, Ui.java
                                small self-drawn Material-3-like controls (no AndroidX)
@@ -146,14 +171,17 @@ Certificate SHA-256: c617a62f787b63f2c9d8608613649d006132b0164a3fc93a64f569ba5f2
 The keystore is **not** in this repository. Verify a downloaded APK with:
 
 ```sh
-apksigner verify --print-certs sysline-4.1.apk
+apksigner verify --print-certs sysline-4.2.apk
 ```
 
 ## History
 
-Version 4.1 is the current source of truth: the font picker was rebuilt around six bundled
-families with Inter as the default, and the chosen font is applied both to the widget and to
-the settings screen itself. Version 4.0 was the previous release. The original 1.x–3.x sources were lost; the
+Version 4.2 is the current source of truth: SysLine takes its typeface from Minis Launcher
+(verified by `font_hash`, cached in `filesDir`) for both the widget and the settings screen,
+with the bundled fonts as a fallback; the widget text is rendered into a bitmap for that.
+Version 4.1 rebuilt the font picker around six bundled families with Inter as the default,
+and applied the chosen font both to the widget and to the settings screen itself.
+Version 4.0 was the previous release. The original 1.x–3.x sources were lost; the
 project was reconstructed by decompiling the author's own installed APK (jadx) and then
 extended with a new settings screen and this publication setup. Version 3.0 APKs were
 signed with a debug key, so moving to the release key above requires one reinstall.

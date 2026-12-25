@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Раскладка виджета, когда активен шрифт Minis Launcher.
+  В RemoteViews нельзя задать Typeface, поэтому текст рисуется в Bitmap
+  (Widget.renderTextBitmap) и кладётся в ImageView @id/line.
+  Размеры, отступы и выравнивание — как в widget_inter.xml.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:gravity="top"
+    android:orientation="horizontal"
+    android:id="@+id/root"
+    android:paddingTop="2dp"
+    android:paddingBottom="2dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="8dp"
+    android:paddingEnd="2dp">
+    <ImageView
+        android:id="@+id/line"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:scaleType="fitStart"
+        android:adjustViewBounds="true"
+        android:contentDescription="@string/app_name"/>
+    <TextView
+        android:id="@+id/gear"
+        android:layout_width="24dp"
+        android:layout_height="match_parent"
+        android:text=""/>
+</LinearLayout>

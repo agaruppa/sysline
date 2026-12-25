@@ -5,7 +5,7 @@
 # JDK 17 recommended, javac -source/-target 8 with -bootclasspath android.jar).
 #
 # Usage:
-#   sh build.sh                       # unsigned APK -> ./SysLine-4.1.apk (aligned)
+#   sh build.sh                       # unsigned APK -> ./SysLine-4.2.apk (aligned)
 #   KS=/path/key.p12 KS_PASS_FILE=/path/.keypass KS_ALIAS=sysline sh build.sh
 #                                     # same, signed (v1+v2+v3)
 #
@@ -21,9 +21,9 @@ if [ -z "$PLATFORM" ]; then
   PLATFORM=$(ls -d "$SDK"/platforms/android-*/android.jar 2>/dev/null | sort -V | tail -1)
 fi
 OUT=${OUT:-out}
-NAME=${NAME:-SysLine-4.1.apk}
-VERSION_CODE=${VERSION_CODE:-5}
-VERSION_NAME=${VERSION_NAME:-4.1}
+NAME=${NAME:-SysLine-4.2.apk}
+VERSION_CODE=${VERSION_CODE:-6}
+VERSION_NAME=${VERSION_NAME:-4.2}
 KS_ALIAS=${KS_ALIAS:-sysline}
 
 echo "== SDK: $SDK"
@@ -53,15 +53,35 @@ javac -source 8 -target 8 -encoding UTF-8 -nowarn \
   $(find src "$OUT/gen" -name '*.java')
 
 echo "== d8"
-"$BT/d8" --min-api 26 --lib "$PLATFORM" --output "$OUT/dex" \
-  $(find "$OUT/classes" -name '*.class')
+if [ -x "$BT/d8" ]; then
+  "$BT/d8" --min-api 26 --lib "$PLATFORM" --output "$OUT/dex" \
+    $(find "$OUT/classes" -name '*.class')
+else
+  # в build-tools 36.0.0 нет скрипта d8 — зовём jar напрямую (JDK 11+)
+  java -Xmx1g -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --min-api 26 \
+    --lib "$PLATFORM" --output "$OUT/dex" \
+    $(find "$OUT/classes" -name '*.class')
+fi
 
 echo "== add classes.dex"
 cp "$OUT/unsigned.apk" "$OUT/withdex.apk"
-(cd "$OUT/dex" && zip -q -j "$(cd ../ && pwd)/withdex.apk" classes.dex)
+if command -v zip >/dev/null 2>&1; then
+  (cd "$OUT/dex" && zip -q -j "$(cd ../ && pwd)/withdex.apk" classes.dex)
+else
+  # на некоторых хостах нет zip — добавляем classes.dex через python3
+  python3 -c 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"a",zipfile.ZIP_DEFLATED); z.write(sys.argv[2],"classes.dex"); z.close()' \
+    "$OUT/withdex.apk" "$OUT/dex/classes.dex"
+fi
 
 echo "== zipalign"
-"$BT/zipalign" -p -f 4 "$OUT/withdex.apk" "$OUT/aligned.apk"
+rm -f "$OUT/aligned.apk"
+if [ -x "$BT/zipalign" ] && "$BT/zipalign" -p -f 4 "$OUT/withdex.apk" "$OUT/aligned.apk" >/dev/null 2>&1 && [ -s "$OUT/aligned.apk" ]; then
+  echo "   zipalign: build-tools"
+else
+  # бинарник zipalign не запускается на этой платформе — python-версия
+  python3 "${ZIPALIGN_PY:-tools/zipalign.py}" "$OUT/withdex.apk" "$OUT/aligned.apk" 4
+  echo "   zipalign: python3 ${ZIPALIGN_PY:-tools/zipalign.py}"
+fi
 
 if [ -n "$KS" ]; then
   # No password given on the command line: fall back to the Minis env-blob helper

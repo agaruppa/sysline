@@ -10,7 +10,7 @@ import android.os.Looper;
 
 /**
  * Процесс SysLine: держит ContentObserver на провайдер темы Minis Launcher.
- * Как только лончер меняет шрифт (notifyChange на .../theme или .../v1/font),
+ * Как только лончер меняет шрифт (notifyChange на корне провайдера или .../v1/font),
  * SysLine сверяет font_hash, копирует TTF и перерисовывает виджет.
  * v4.4: то же для дня/ночи — колонка dark из .../v1/theme (режим theme=auto);
  * смена системной ночи (onConfigurationChanged) сбрасывает кэш флага и перечитывает

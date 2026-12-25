@@ -13,7 +13,8 @@ import android.os.SystemClock;
  *
  * Контракт провайдера лончера (см. THEME_CONTRACT.md):
  *   content://io.github.agaruppa.minislauncher.theme/v1/theme — одна строка,
- *   колонка dark (1/0) — тёмная ли тема лончера; notifyChange на .../theme и .../v1/theme.
+ *   колонка dark (1/0) — тёмная ли тема лончера; notifyChange на корне провайдера
+ *   (content://io.github.agaruppa.minislauncher.theme) и на .../v1/theme.
  *
  * Режим prefs "theme" = auto следует лончеру; ручные light/dark его не спрашивают.
  * Лончера нет / провайдер не ответил / колонки нет — фолбэк на системную ночь

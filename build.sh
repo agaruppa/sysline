@@ -5,7 +5,7 @@
 # JDK 17 recommended, javac -source/-target 8 with -bootclasspath android.jar).
 #
 # Usage:
-#   sh build.sh                       # unsigned APK -> ./SysLine-4.4.apk (aligned)
+#   sh build.sh                       # unsigned APK -> ./SysLine-4.5.apk (aligned)
 #   KS=/path/key.p12 KS_PASS_FILE=/path/.keypass KS_ALIAS=sysline sh build.sh
 #                                     # same, signed (v1+v2+v3)
 #
@@ -21,9 +21,9 @@ if [ -z "$PLATFORM" ]; then
   PLATFORM=$(ls -d "$SDK"/platforms/android-*/android.jar 2>/dev/null | sort -V | tail -1)
 fi
 OUT=${OUT:-out}
-NAME=${NAME:-SysLine-4.4.apk}
-VERSION_CODE=${VERSION_CODE:-8}
-VERSION_NAME=${VERSION_NAME:-4.4}
+NAME=${NAME:-SysLine-4.5.apk}
+VERSION_CODE=${VERSION_CODE:-9}
+VERSION_NAME=${VERSION_NAME:-4.5}
 KS_ALIAS=${KS_ALIAS:-sysline}
 
 echo "== SDK: $SDK"

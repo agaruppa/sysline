@@ -20,7 +20,8 @@ import java.security.MessageDigest;
  *   content://io.github.agaruppa.minislauncher.theme/v1/font       — строка: font_id, font_name, font_hash, updated_at
  *   content://io.github.agaruppa.minislauncher.theme/v1/font/file  — поток TTF (openFileDescriptor, "r");
  *                                                                    для system/ошибки — FileNotFoundException
- *   notifyChange на .../theme и .../v1/font.
+ *   notifyChange на корне провайдера (content://io.github.agaruppa.minislauncher.theme),
+ *   а также на .../v1/theme и .../v1/font.
  *
  * SysLine держит копию TTF в filesDir/launcher_font.ttf и сверяет font_hash.
  * font_id="system" (или пустой hash) — системный шрифт по умолчанию.
@@ -30,7 +31,16 @@ import java.security.MessageDigest;
 public final class LauncherFont {
 
     public static final String AUTHORITY = "io.github.agaruppa.minislauncher.theme";
-    public static final String BASE = "content://" + AUTHORITY + "/theme";
+    /**
+     * v4.5: корень провайдера — БЕЗ сегмента "/theme". Ошибка 4.2–4.4: BASE был
+     * "content://" + AUTHORITY + "/theme", из-за чего FONT_URI/FILE_URI/THEME_URI
+     * указывали на .../theme/v1/... и провайдер лончера отвечал пустым курсором.
+     * Проверено на устройстве (лончер 1.0.26):
+     *   content://io.github.agaruppa.minislauncher.theme/v1/theme -> preset=dynamic, dark=1, ...
+     *   content://io.github.agaruppa.minislauncher.theme/v1/font  -> font_id=inter, ...
+     * Наблюдатель на этом корне с notifyForDescendants=true ловит и .../v1/theme, и .../v1/font.
+     */
+    public static final String BASE = "content://" + AUTHORITY;
     public static final Uri FONT_URI = Uri.parse(BASE + "/v1/font");
     public static final Uri FILE_URI = Uri.parse(BASE + "/v1/font/file");
     public static final String SYSTEM_ID = "system";

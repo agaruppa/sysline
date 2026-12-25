@@ -112,6 +112,9 @@ v1 + v2 + v3. Never commit a keystore or its password — see `.gitignore`.
 
 Version 4.0 was built and signed with build-tools 37.0.0 / platform android-37.0 / OpenJDK 21.
 Version 4.1 was built with build-tools 35.0.0 / platform android-37.0 / OpenJDK 21.
+The 4.1 sources also carry the app icon from the owner's icon set v2 (adaptive icon with a
+solid `#13262D` background, a monochrome layer for themed icons on Android 13+, and legacy
+PNG launcher icons in all five densities).
 
 ### Files
 
@@ -119,6 +122,9 @@ Version 4.1 was built with build-tools 35.0.0 / platform android-37.0 / OpenJDK 
 AndroidManifest.xml            manifest (versionCode 5, versionName 4.1, minSdk 26, targetSdk 34)
 build.sh                       aapt2 + javac + d8 + zipalign (+ optional apksigner)
 res/                           layouts, values (en + ru + night), fonts, widget provider info
+res/mipmap-anydpi-v26/         adaptive launcher icon (background @color/ic_launcher_background
+                               #13262D, foreground + monochrome from the owner's icon set v2)
+res/mipmap-{m,h,xh,xxh,xxxh}dpi/  legacy ic_launcher.png / ic_launcher_round.png (48..192 px)
 licenses/                      SIL OFL 1.1 texts for every bundled font
 src/com/minis/sysline/
   Widget.java                  AppWidgetProvider: render, fields, formatting, tap actions

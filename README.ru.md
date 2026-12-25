@@ -113,13 +113,18 @@ Signature Scheme v1 + v2 + v3. Никогда не коммитьте keystore �
 
 Версия 4.0 собрана и подписана с build-tools 37.0.0 / платформой android-37.0 / OpenJDK 21.
 Версия 4.1 собрана с build-tools 35.0.0 / платформой android-37.0 / OpenJDK 21.
+В исходниках 4.1 иконка приложения — из набора владельца v2: адаптивная (фон сплошной `#13262D`,
+слой monochrome для тематических иконок Android 13+) и legacy PNG во всех пяти плотностях.
 
 ### Файлы
 
 ```
 AndroidManifest.xml            манифест (versionCode 5, versionName 4.1, minSdk 26, targetSdk 34)
 build.sh                       aapt2 + javac + d8 + zipalign (+ необязательный apksigner)
-res/                           разметка, значения (en + ru + night), шрифты, описание виджета
+res/                           разметки, values (en + ru + night), шрифты, провайдер виджета
+res/mipmap-anydpi-v26/         адаптивная иконка (фон @color/ic_launcher_background #13262D,
+                               foreground и monochrome из набора иконок владельца v2)
+res/mipmap-{m,h,xh,xxh,xxxh}dpi/  legacy ic_launcher.png / ic_launcher_round.png (48..192 px)
 licenses/                      тексты SIL OFL 1.1 для каждого встроенного шрифта
 src/com/minis/sysline/
   Widget.java                  AppWidgetProvider: отрисовка, поля, форматирование, действия по нажатию

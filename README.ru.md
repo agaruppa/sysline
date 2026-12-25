@@ -29,7 +29,7 @@
 AndroidX, ни зависимостей, ни разрешений.
 
 - Пакет: `com.minis.sysline`
-- Версия: 4.2 (versionCode 6)
+- Версия: 4.3 (versionCode 7)
 - Минимальный Android: 8.0 (API 26), targetSdk 34
 - Лицензия: GPL-3.0-only
 - Размер: ~1,7 МБ (шесть встроенных шрифтов)
@@ -66,7 +66,7 @@ AndroidX, ни зависимостей, ни разрешений.
 
 Значения обновляются раз в минуту, пока экран включён.
 
-### Шрифт из Minis Launcher (4.2)
+### Шрифт из Minis Launcher (4.2, подсказка — 4.3)
 
 SysLine берёт гарнитуру у лончера — так же, как Minis Weather берёт у него цвета.
 Только **гарнитуру, размеры не меняются**:
@@ -83,6 +83,10 @@ SysLine берёт гарнитуру у лончера — так же, как 
 - Текст виджета рисуется в `Bitmap` (`Canvas`/`StaticLayout`) нужным `Typeface`: в
   `RemoteViews` гарнитуру у `TextView` задать нельзя. Размеры, цвета, выравнивание, отступы и
   обрезка по двум строкам остались прежними.
+- Пока шрифт лончера активен, в секции выбора шрифта под списком видна одна строка:
+  **«Шрифт берётся из Minis Launcher»**. Без лончера строка скрыта.
+- Запрос к провайдеру лончера — не чаще раза в секунду: серия обновлений виджета не бомбит
+  его content provider; собственный сигнал лончера об изменении проходит сразу.
 
 ## Установка
 
@@ -122,11 +126,11 @@ SDK=/opt/android-sdk sh build.sh
 - `d8` берётся из `$BT/d8` или, в build-tools 36+, из `$BT/lib/d8.jar` через `java -cp`.
 - `zipalign` из build-tools, с запасным вариантом на `python3` (`ZIPALIGN_PY=`).
 
-Скрипт пишет `SysLine-4.2.apk` (без подписи). Чтобы подписать в том же запуске:
+Скрипт пишет `SysLine-4.3.apk` (без подписи). Чтобы подписать в том же запуске:
 
 ```sh
 KS=/path/sysline-release.p12 KS_PASS_FILE=/path/.keypass KS_ALIAS=sysline \
-  NAME=sysline-4.2.apk sh build.sh
+  NAME=sysline-4.3.apk sh build.sh
 ```
 
 Вместо `KS_PASS_FILE` можно задать `KS_PASS` (переменная окружения). Подпись — по схемам APK
@@ -134,7 +138,7 @@ Signature Scheme v1 + v2 + v3. Никогда не коммитьте keystore �
 
 Версия 4.0 собрана и подписана с build-tools 37.0.0 / платформой android-37.0 / OpenJDK 21.
 Версия 4.1 собрана с build-tools 35.0.0 / платформой android-37.0 / OpenJDK 21.
-Версия 4.2 собрана с build-tools 36.0.0 / платформой android-36 / OpenJDK 21 на aarch64-хосте
+Версии 4.2 и 4.3 собраны с build-tools 36.0.0 / платформой android-36 / OpenJDK 21 на aarch64-хосте
 (`d8` через `$BT/lib/d8.jar`).
 В исходниках 4.1 иконка приложения — из набора владельца v2: адаптивная (фон сплошной `#13262D`,
 слой monochrome для тематических иконок Android 13+) и legacy PNG во всех пяти плотностях.
@@ -142,7 +146,7 @@ Signature Scheme v1 + v2 + v3. Никогда не коммитьте keystore �
 ### Файлы
 
 ```
-AndroidManifest.xml            манифест (versionCode 6, versionName 4.2, minSdk 26, targetSdk 34)
+AndroidManifest.xml            манифест (versionCode 7, versionName 4.3, minSdk 26, targetSdk 34)
 build.sh                       aapt2 + javac + d8 + zipalign (+ необязательный apksigner)
 res/                           разметки, values (en + ru + night), шрифты, провайдер виджета
 res/mipmap-anydpi-v26/         адаптивная иконка (фон @color/ic_launcher_background #13262D,
@@ -171,12 +175,15 @@ Certificate SHA-256: c617a62f787b63f2c9d8608613649d006132b0164a3fc93a64f569ba5f2
 Keystore **не** лежит в этом репозитории. Проверить скачанный APK:
 
 ```sh
-apksigner verify --print-certs sysline-4.2.apk
+apksigner verify --print-certs sysline-4.3.apk
 ```
 
 ## История
 
-Версия 4.2 — актуальный источник правды: SysLine подхватывает гарнитуру Minis Launcher
+Версия 4.3 — актуальный источник правды: предпросмотр в настройках перерисовывается после
+layout (масштаб как у виджета), в секции шрифта появляется строка «Шрифт берётся из Minis
+Launcher», пока шрифт лончера активен, а провайдер лончера опрашивается не чаще раза в
+секунду. Версия 4.2: SysLine подхватывает гарнитуру Minis Launcher
 (сверка по `font_hash`, копия TTF в `filesDir`) и применяет её к виджету и к экрану настроек,
 оставляя встроенные шрифты запасными; текст виджета для этого рисуется в bitmap.
 Версия 4.1 переписала выбор шрифта вокруг шести встроенных семейств с Inter по умолчанию,

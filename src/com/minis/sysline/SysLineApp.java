@@ -29,7 +29,8 @@ public class SysLineApp extends Application {
             @Override
             public void onChange(boolean selfChange, Uri uri) {
                 try {
-                    if (LauncherFont.sync(SysLineApp.this)) {
+                    // v4.3: уведомление лончера — проверяем сразу, мимо троттлинга
+                    if (LauncherFont.sync(SysLineApp.this, true)) {
                         Widget.refreshAll(SysLineApp.this);
                     }
                 } catch (Throwable ignored) {

@@ -28,7 +28,7 @@ storage, CPU load and frequency, battery, uptime, next alarm, traffic — in the
 alignment you like. No Gradle, no AndroidX, no dependencies, no permissions.
 
 - Package: `com.minis.sysline`
-- Version: 4.2 (versionCode 6)
+- Version: 4.3 (versionCode 7)
 - Min Android: 8.0 (API 26), targetSdk 34
 - License: GPL-3.0-only
 - Size: ~1.7 MB (six bundled fonts)
@@ -65,7 +65,7 @@ requests **no permissions at all** and has no internet access.
 
 Values refresh every minute while the screen is on.
 
-### Font from Minis Launcher (4.2)
+### Font from Minis Launcher (4.2, hint added in 4.3)
 
 SysLine follows the launcher's typeface the same way Minis Weather follows its colours —
 the **family only, never the size**:
@@ -82,6 +82,11 @@ the **family only, never the size**:
 - The widget text is drawn into a `Bitmap` with `Canvas.drawText`/`StaticLayout` using that
   `Typeface` (a `RemoteViews` `TextView` cannot carry a typeface); sizes, colours, alignment,
   padding and the two-line ellipsis stay exactly as before.
+- While the launcher font is active, the font section of the settings screen shows one line
+  under the picker: **"Font follows Minis Launcher"**. Without the launcher the line is hidden.
+- The provider query is throttled to at most once per second, so a burst of widget refreshes
+  does not hammer the launcher's content provider; the launcher's own change notification
+  still goes through immediately.
 
 ## Install
 
@@ -121,11 +126,11 @@ Requirements:
 - `d8` is taken from `$BT/d8` or, in build-tools 36+, from `$BT/lib/d8.jar` via `java -cp`.
 - `zipalign` from build-tools, with a `python3` fallback (`ZIPALIGN_PY=`).
 
-The script writes `SysLine-4.2.apk` (unsigned). To sign in the same run:
+The script writes `SysLine-4.3.apk` (unsigned). To sign in the same run:
 
 ```sh
 KS=/path/sysline-release.p12 KS_PASS_FILE=/path/.keypass KS_ALIAS=sysline \
-  NAME=sysline-4.2.apk sh build.sh
+  NAME=sysline-4.3.apk sh build.sh
 ```
 
 `KS_PASS` (env) may be given instead of `KS_PASS_FILE`. Signing uses APK Signature Scheme
@@ -133,7 +138,7 @@ v1 + v2 + v3. Never commit a keystore or its password — see `.gitignore`.
 
 Version 4.0 was built and signed with build-tools 37.0.0 / platform android-37.0 / OpenJDK 21.
 Version 4.1 was built with build-tools 35.0.0 / platform android-37.0 / OpenJDK 21.
-Version 4.2 was built with build-tools 36.0.0 / platform android-36 / OpenJDK 21 on an
+Version 4.2 and 4.3 were built with build-tools 36.0.0 / platform android-36 / OpenJDK 21 on an
 aarch64 Linux host (`d8` via `$BT/lib/d8.jar`).
 The 4.1 sources also carry the app icon from the owner's icon set v2 (adaptive icon with a
 solid `#13262D` background, a monochrome layer for themed icons on Android 13+, and legacy
@@ -142,7 +147,7 @@ PNG launcher icons in all five densities).
 ### Files
 
 ```
-AndroidManifest.xml            manifest (versionCode 6, versionName 4.2, minSdk 26, targetSdk 34)
+AndroidManifest.xml            manifest (versionCode 7, versionName 4.3, minSdk 26, targetSdk 34)
 build.sh                       aapt2 + javac + d8 + zipalign (+ optional apksigner)
 res/                           layouts, values (en + ru + night), fonts, widget provider info
 res/mipmap-anydpi-v26/         adaptive launcher icon (background @color/ic_launcher_background
@@ -171,12 +176,15 @@ Certificate SHA-256: c617a62f787b63f2c9d8608613649d006132b0164a3fc93a64f569ba5f2
 The keystore is **not** in this repository. Verify a downloaded APK with:
 
 ```sh
-apksigner verify --print-certs sysline-4.2.apk
+apksigner verify --print-certs sysline-4.3.apk
 ```
 
 ## History
 
-Version 4.2 is the current source of truth: SysLine takes its typeface from Minis Launcher
+Version 4.3 is the current source of truth: the settings preview is redrawn once the preview
+box has a real width (so it matches the widget scale), the font section says that the font
+follows Minis Launcher while it is active, and the launcher provider is queried at most once a
+second. Version 4.2: SysLine takes its typeface from Minis Launcher
 (verified by `font_hash`, cached in `filesDir`) for both the widget and the settings screen,
 with the bundled fonts as a fallback; the widget text is rendered into a bitmap for that.
 Version 4.1 rebuilt the font picker around six bundled families with Inter as the default,

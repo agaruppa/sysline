@@ -35,6 +35,7 @@
     <string name="font_literata">Literata</string>
     <string name="font_atkinson">Atkinson Hyperlegible</string>
     <string name="font_sample">12:45 · Bat 87% · CPU 14%</string>
+    <string name="font_launcher_hint">Font follows Minis Launcher</string>
     <string name="font_mono">Monospace</string>
     <string name="font_nunito">Nunito</string>
     <string name="font_nunito_light">Nunito Light</string>

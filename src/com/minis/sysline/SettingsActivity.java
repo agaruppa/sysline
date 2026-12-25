@@ -90,9 +90,14 @@ public class SettingsActivity extends Activity {
     private SliderRow sizeRow;
     private SliderRow shiftRow;
 
+    /** v4.3: сколько раз подряд пробуем отложить перерисовку предпросмотра до layout. */
+    private static final int PREVIEW_RETRY_MAX = 5;
+
     private final List<FieldRow> fieldRows = new ArrayList<FieldRow>();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable pendingPreview;
+    private int previewRetry;
+    private TextView fontHint;
 
     private static class FieldRow {
         String prefKey;
@@ -179,6 +184,7 @@ public class SettingsActivity extends Activity {
         buildCards();
         bindState();
         applyFontToUi();
+        updateFontHint();
         renderPreview();
     }
 
@@ -189,6 +195,7 @@ public class SettingsActivity extends Activity {
         updateFieldValues();
         updateAppRow();
         applyFontToUi();
+        updateFontHint();
         renderPreview();
     }
 
@@ -292,6 +299,22 @@ public class SettingsActivity extends Activity {
             }
         });
         card.addView(row);
+
+        // v4.3: подсказка, что шрифт берётся из Minis Launcher (только когда он активен)
+        fontHint = new TextView(this);
+        fontHint.setText(R.string.font_launcher_hint);
+        fontHint.setTextAppearance(this, R.style.Text_LabelSmall);
+        fontHint.setPadding(dp(12), 0, dp(12), dp(6));
+        fontHint.setVisibility(View.GONE);
+        card.addView(fontHint);
+    }
+
+    private void updateFontHint() {
+        if (fontHint == null) {
+            return;
+        }
+        boolean active = LauncherFont.typeface(this) != null;
+        fontHint.setVisibility(active ? View.VISIBLE : View.GONE);
     }
 
     private void buildAlignRow(LinearLayout card) {
@@ -603,6 +626,21 @@ public class SettingsActivity extends Activity {
         }
         try {
             int w = previewBox.getWidth() - previewBox.getPaddingLeft() - previewBox.getPaddingRight();
+            if (w <= 0) {
+                // v4.3: в onCreate/onResume ширина ещё 0 — перерисовать после layout,
+                // иначе widthPxOverride не срабатывает и текст рисуется по ширине экрана.
+                if (previewRetry < PREVIEW_RETRY_MAX) {
+                    previewRetry++;
+                    previewBox.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            renderPreview();
+                        }
+                    });
+                }
+                return;
+            }
+            previewRetry = 0;
             android.widget.RemoteViews rv = Widget.buildRemoteViews(this, overlay, true, -1, w);
             previewBox.removeAllViews();
             View v = rv.apply(this, previewBox);

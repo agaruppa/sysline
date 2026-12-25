@@ -1,0 +1,1 @@
+The settings preview now matches the widget scale when the launcher font is active. The font section says "Font follows Minis Launcher" while it is in use. The launcher font provider is queried at most once per second.

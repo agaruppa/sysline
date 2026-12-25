@@ -41,17 +41,34 @@ public final class LauncherFont {
     static final String K_NAME = "lfont_name";
     static final String K_HASH = "lfont_hash";
 
+    /** v4.3: не чаще одного binder-запроса к провайдеру лончера в секунду. */
+    static final long MIN_INTERVAL_MS = 1000L;
+
     private static String tfHash;
     private static Typeface tfCache;
+    private static long lastSyncAt;
 
     private LauncherFont() {
     }
 
     /**
      * Сверяет шрифт лончера с кэшем; при изменении копирует TTF в filesDir.
+     * v4.3: троттлинг — если предыдущая проверка была меньше секунды назад, запрос не повторяем.
      * @return true, если состояние шрифта изменилось (нужно перерисовать виджет и настройки).
      */
     public static synchronized boolean sync(Context context) {
+        return sync(context, false);
+    }
+
+    /**
+     * То же, но с явным разрешением обойти троттлинг (ContentObserver лончера — там важна реакция сразу).
+     */
+    public static synchronized boolean sync(Context context, boolean force) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (!force && lastSyncAt != 0L && now - lastSyncAt < MIN_INTERVAL_MS) {
+            return false;
+        }
+        lastSyncAt = now;
         Context app = context.getApplicationContext();
         SharedPreferences sp = app.getSharedPreferences(Widget.PREF, 0);
         String oldId = sp.getString(K_ID, "");

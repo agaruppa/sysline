@@ -23,5 +23,5 @@
     <color name="scrim">#99000000</color>
 
     <!-- иконка: цвет фона adaptive из набора владельца icons-v2 (minis-sysline-bg.txt = #13262D) -->
-    <color name="ic_launcher_background">#ff13262d</color>
+    <color name="ic_launcher_background">#ff132029</color>
 </resources>

@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:gravity="top"
+    android:gravity="center_vertical"
     android:orientation="horizontal"
     android:id="@+id/root"
     android:paddingTop="2dp"
     android:paddingBottom="2dp"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
+    android:minHeight="48dp"
     android:paddingStart="8dp"
     android:paddingEnd="2dp">
     <TextView
@@ -15,7 +16,7 @@
         android:ellipsize="end"
         android:id="@+id/line"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="match_parent"
         android:text="@string/app_name"
         android:maxLines="2"
         android:includeFontPadding="false"
@@ -24,7 +25,7 @@
         android:fontFamily="sans-serif-condensed"/>
     <TextView
         android:id="@+id/gear"
-        android:layout_width="24dp"
+        android:layout_width="36dp"
         android:layout_height="match_parent"
         android:text=""/>
 </LinearLayout>

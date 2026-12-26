@@ -69,6 +69,15 @@ public class SegmentedControl extends View {
         setFocusable(true);
     }
 
+    void applyTheme(MinisTheme th) {
+        colContainer = th.cardAlt;
+        colStroke = th.divider;
+        colSelected = th.accentSoft;
+        colLabel = th.textSecondary;
+        colLabelSelected = th.accent;
+        invalidate();
+    }
+
     public void setLabels(String[] labels) {
         this.labels = labels;
         this.icons = null;

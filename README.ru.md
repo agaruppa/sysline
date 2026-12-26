@@ -29,7 +29,7 @@
 AndroidX, ни зависимостей, ни разрешений.
 
 - Пакет: `com.minis.sysline`
-- Версия: 4.5 (versionCode 9)
+- Версия: 4.7 (versionCode 11)
 - Минимальный Android: 8.0 (API 26), targetSdk 34
 - Лицензия: GPL-3.0-only
 - Размер: ~1,7 МБ (шесть встроенных шрифтов)

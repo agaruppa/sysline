@@ -66,6 +66,15 @@ public class M3Switch extends View {
         setFocusable(true);
     }
 
+    void applyTheme(MinisTheme th) {
+        colOff = th.cardAlt;
+        colOffStroke = th.textSecondary;
+        colOffThumb = th.textSecondary;
+        colOn = th.accent;
+        colOnThumb = th.onAccent;
+        invalidate();
+    }
+
     public void setListener(Listener listener) {
         this.listener = listener;
     }
@@ -152,7 +161,7 @@ public class M3Switch extends View {
         if (t >= 1f) {
             return to;
         }
-        int a = Math.round(255 * ((from >>> 24 & 0xff) + ((to >>> 24 & 0xff) - (from >>> 24 & 0xff)) * t));
+        int a = Math.round((from >>> 24 & 0xff) + ((to >>> 24 & 0xff) - (from >>> 24 & 0xff)) * t);
         int r = Math.round((from >> 16 & 0xff) + ((to >> 16 & 0xff) - (from >> 16 & 0xff)) * t);
         int g = Math.round((from >> 8 & 0xff) + ((to >> 8 & 0xff) - (from >> 8 & 0xff)) * t);
         int b = Math.round((from & 0xff) + ((to & 0xff) - (from & 0xff)) * t);

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:versionCode="10"
-    android:versionName="4.6"
+    android:versionCode="11"
+    android:versionName="4.7"
     package="com.minis.sysline"
     >
     <uses-sdk
@@ -33,13 +33,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+                <activity
+            android:theme="@style/AppTheme"
+            android:label="@string/sysinfo_title"
+            android:name="com.minis.sysline.SystemInfoActivity"
+            android:launchMode="singleTop"
+            android:exported="true"/>
         <receiver
             android:name="com.minis.sysline.Widget"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
                 <action android:name="com.minis.sysline.REFRESH"/>
-                <action android:name="com.minis.sysline.TAP"/>
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

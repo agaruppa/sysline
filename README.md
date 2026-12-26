@@ -28,7 +28,7 @@ storage, CPU load and frequency, battery, uptime, next alarm, traffic — in the
 alignment you like. No Gradle, no AndroidX, no dependencies, no permissions.
 
 - Package: `com.minis.sysline`
-- Version: 4.5 (versionCode 9)
+- Version: 4.7 (versionCode 11)
 - Min Android: 8.0 (API 26), targetSdk 34
 - License: GPL-3.0-only
 - Size: ~1.7 MB (six bundled fonts)

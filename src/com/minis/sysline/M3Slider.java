@@ -67,6 +67,15 @@ public class M3Slider extends View {
         setFocusable(true);
     }
 
+    void applyTheme(MinisTheme th) {
+        trackPaint.setColor(th.cardAlt);
+        activePaint.setColor(th.accent);
+        thumbPaint.setColor(th.accent);
+        dotPaint.setColor(th.onAccent);
+        tickPaint.setColor(th.textSecondary);
+        invalidate();
+    }
+
     public void setRange(int min, int max, int step) {
         this.min = min;
         this.max = max <= min ? min + 1 : max;

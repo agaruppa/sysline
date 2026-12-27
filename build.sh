@@ -21,9 +21,9 @@ if [ -z "$PLATFORM" ]; then
   PLATFORM=$(ls -d "$SDK"/platforms/android-*/android.jar 2>/dev/null | sort -V | tail -1)
 fi
 OUT=${OUT:-out}
-NAME=${NAME:-SysLine-4.7.apk}
-VERSION_CODE=${VERSION_CODE:-11}
-VERSION_NAME=${VERSION_NAME:-4.7}
+NAME=${NAME:-SysLine-4.8.apk}
+VERSION_CODE=${VERSION_CODE:-12}
+VERSION_NAME=${VERSION_NAME:-4.8}
 KS_ALIAS=${KS_ALIAS:-sysline}
 
 echo "== SDK: $SDK"

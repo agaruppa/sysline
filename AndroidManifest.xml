@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    android:versionCode="11"
-    android:versionName="4.7"
+    android:versionCode="12"
+    android:versionName="4.8"
     package="com.minis.sysline"
     >
     <uses-sdk
         android:minSdkVersion="26"
         android:targetSdkVersion="34"/>
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <queries>
         <!-- v4.2: провайдер темы Minis Launcher (шрифт виджета и настроек); v4.4: день/ночь в режиме auto;
              v4.5: исправлен корень authority (без лишнего сегмента /theme) -->
@@ -49,6 +54,22 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_info"/>
+        </receiver>
+        <service
+            android:name="com.minis.sysline.AutoBrightnessService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Adaptive screen brightness controller using ambient light sensor"/>
+        </service>
+        <receiver
+            android:name="com.minis.sysline.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+            </intent-filter>
         </receiver>
     </application>
 </manifest>

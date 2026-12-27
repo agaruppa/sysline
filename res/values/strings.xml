@@ -157,4 +157,38 @@
     <string name="tap_edge_same">Same as main tap</string>
     <string name="tap_widget_note">The entire widget area responds to tap; the right 36 dp edge can trigger a separate shortcut.</string>
     <string name="about_dev">Developer</string>
+
+    <!-- v4.8: Smart Auto-Brightness -->
+    <string name="ab_title">Auto-brightness</string>
+    <string name="ab_enable_title">Smart auto-brightness</string>
+    <string name="ab_enable_sub">Custom ambient-light curve with configurable dark floor</string>
+    <string name="ab_status_off">Off</string>
+    <string name="ab_status_on_fmt">On · min %1$d%%</string>
+    <string name="ab_status_live_fmt">On · %1$d lux → %2$d%%</string>
+    <string name="ab_no_sensor">Ambient light sensor not found on this device.</string>
+    <string name="ab_perm_title">Modify system settings</string>
+    <string name="ab_perm_sub">Required to adjust screen brightness</string>
+    <string name="ab_perm_grant">Grant</string>
+    <string name="ab_live_card">Sensor &amp; status</string>
+    <string name="ab_live_lux">Ambient light</string>
+    <string name="ab_live_brt">Screen brightness</string>
+    <string name="ab_live_offset">Manual offset</string>
+    <string name="ab_live_waiting">Waiting for sensor…</string>
+    <string name="ab_curve_card">Brightness curve</string>
+    <string name="ab_min_title">Minimum in dark</string>
+    <string name="ab_min_hint">Floor at 0 lux — prevents screen from going unreadable</string>
+    <string name="ab_max_title">Maximum in sunlight</string>
+    <string name="ab_max_hint">Ceiling in bright outdoor light</string>
+    <string name="ab_bias_title">Overall brightness shift</string>
+    <string name="ab_bias_hint">Shift the entire curve dimmer or brighter</string>
+    <string name="ab_behavior_card">Behaviour</string>
+    <string name="ab_speed_title">Response speed</string>
+    <string name="ab_speed_slow">Smooth</string>
+    <string name="ab_speed_normal">Balanced</string>
+    <string name="ab_speed_fast">Fast</string>
+    <string name="ab_respect_manual_title">Respect manual slider</string>
+    <string name="ab_respect_manual_sub">Keep your quick-settings adjustment until lighting shifts</string>
+    <string name="ab_note">SysLine disables system adaptive brightness while active and restores it when turned off. The light sensor is paused automatically whenever the screen is off.</string>
+    <string name="ab_notif_channel">Auto-brightness</string>
+    <string name="ab_notif_text">Custom brightness curve is active</string>
 </resources>

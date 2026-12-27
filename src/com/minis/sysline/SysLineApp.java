@@ -54,6 +54,13 @@ public class SysLineApp extends Application {
             cr.registerContentObserver(Uri.parse(LauncherFont.BASE), true, observer);
         } catch (Throwable ignored) {
         }
+        try {
+            if (getSharedPreferences(Widget.PREF, 0).getBoolean(AutoBrightnessCurve.KEY_ENABLED, false)
+                    && AutoBrightnessService.canWriteSettings(this)) {
+                AutoBrightnessService.start(this);
+            }
+        } catch (Throwable ignored) {
+        }
     }
 
     /**

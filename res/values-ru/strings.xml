@@ -157,4 +157,38 @@
     <string name="tap_edge_same">Как основное нажатие</string>
     <string name="tap_widget_note">Нажатие срабатывает по всей площади виджета; правый край (36 dp) может открывать отдельное действие.</string>
     <string name="about_dev">Разработчик</string>
+
+    <!-- v4.8: Умная автояркость -->
+    <string name="ab_title">Автояркость</string>
+    <string name="ab_enable_title">Умная автояркость</string>
+    <string name="ab_enable_sub">Своя кривая по датчику света с порогом в темноте</string>
+    <string name="ab_status_off">Выкл</string>
+    <string name="ab_status_on_fmt">Вкл · мин. %1$d%%</string>
+    <string name="ab_status_live_fmt">Вкл · %1$d lux → %2$d%%</string>
+    <string name="ab_no_sensor">Датчик освещённости на устройстве не найден.</string>
+    <string name="ab_perm_title">Изменение системных настроек</string>
+    <string name="ab_perm_sub">Нужно для управления яркостью экрана</string>
+    <string name="ab_perm_grant">Выдать</string>
+    <string name="ab_live_card">Датчик и состояние</string>
+    <string name="ab_live_lux">Освещённость</string>
+    <string name="ab_live_brt">Яркость экрана</string>
+    <string name="ab_live_offset">Ручная поправка</string>
+    <string name="ab_live_waiting">Ожидание датчика…</string>
+    <string name="ab_curve_card">Кривая яркости</string>
+    <string name="ab_min_title">Минимум в темноте</string>
+    <string name="ab_min_hint">Порог при 0 lux — экран не гаснет в темноте</string>
+    <string name="ab_max_title">Максимум на солнце</string>
+    <string name="ab_max_hint">Потолок при ярком дневном свете</string>
+    <string name="ab_bias_title">Общее смещение кривой</string>
+    <string name="ab_bias_hint">Сделать всю кривую чуть темнее или ярче</string>
+    <string name="ab_behavior_card">Поведение</string>
+    <string name="ab_speed_title">Скорость реакции</string>
+    <string name="ab_speed_slow">Плавно</string>
+    <string name="ab_speed_normal">Обычно</string>
+    <string name="ab_speed_fast">Быстро</string>
+    <string name="ab_respect_manual_title">Учитывать ползунок в шторке</string>
+    <string name="ab_respect_manual_sub">Сохранять ручную подстройку до сильной смены света</string>
+    <string name="ab_note">SysLine автоматически отключает системную автояркость при включении и возвращает её при выключении. Датчик освещённости полностью отключается при погашенном экране.</string>
+    <string name="ab_notif_channel">Автояркость</string>
+    <string name="ab_notif_text">Работает настраиваемая кривая яркости</string>
 </resources>

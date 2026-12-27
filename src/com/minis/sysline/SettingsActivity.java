@@ -16,6 +16,7 @@ import android.os.BatteryManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
@@ -48,6 +49,9 @@ public class SettingsActivity extends Activity {
     private static final int SEC_LOOK = 2;
     private static final int SEC_TAP = 3;
     private static final int SEC_ABOUT = 4;
+    private static final int SEC_BRIGHTNESS = 5;
+
+    private static final String[] AB_SPEEDS = {"slow", "normal", "fast"};
 
     private static final String[] FONTS = {"inter", "nunito", "jost", "poppins", "literata", "atkinson"};
     private static final int[] FONT_LABELS = {
@@ -93,11 +97,20 @@ public class SettingsActivity extends Activity {
     private Runnable pendingPreview;
     private int previewRetry;
 
+    private boolean pendingEnableAutoBrightness;
+    private TextView abLiveLuxView;
+    private TextView abLiveBrtView;
+    private TextView abLiveOffsetView;
+    private Runnable abLivePoller;
+    private Runnable abApplyDebouncer;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (savedInstanceState != null) {
             currentSection = savedInstanceState.getInt("sec", SEC_HUB);
+        } else if (getIntent() != null && "brightness".equals(getIntent().getStringExtra("open_section"))) {
+            currentSection = SEC_BRIGHTNESS;
         }
         sp = getSharedPreferences(Widget.PREF, 0);
         overlay = new PrefsOverlay(sp);
@@ -115,14 +128,30 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (pendingEnableAutoBrightness && AutoBrightnessService.canWriteSettings(this)) {
+            pendingEnableAutoBrightness = false;
+            sp.edit().putBoolean(AutoBrightnessCurve.KEY_ENABLED, true).apply();
+            AutoBrightnessService.start(this);
+        }
         LauncherFont.sync(this);
         LauncherTheme.sync(this);
         rebuildScreen();
     }
 
     @Override
+    protected void onPause() {
+        stopAbLivePoller();
+        super.onPause();
+    }
+
+    @Override
     protected void onDestroy() {
         cancelPendingPreview();
+        stopAbLivePoller();
+        if (abApplyDebouncer != null) {
+            handler.removeCallbacks(abApplyDebouncer);
+            abApplyDebouncer = null;
+        }
         handler.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
@@ -225,6 +254,11 @@ public class SettingsActivity extends Activity {
         root.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
+        stopAbLivePoller();
+        abLiveLuxView = null;
+        abLiveBrtView = null;
+        abLiveOffsetView = null;
+
         switch (currentSection) {
             case SEC_HUB:
                 buildHub();
@@ -237,6 +271,10 @@ public class SettingsActivity extends Activity {
                 break;
             case SEC_TAP:
                 buildTapSection();
+                break;
+            case SEC_BRIGHTNESS:
+                buildBrightnessSection();
+                startAbLivePoller();
                 break;
             case SEC_ABOUT:
                 buildAboutSection();
@@ -254,6 +292,7 @@ public class SettingsActivity extends Activity {
             case SEC_FIELDS: return R.string.section_fields;
             case SEC_LOOK: return R.string.section_look;
             case SEC_TAP: return R.string.section_tap;
+            case SEC_BRIGHTNESS: return R.string.ab_title;
             case SEC_ABOUT: return R.string.sec_about;
             default: return R.string.settings_title;
         }
@@ -293,6 +332,15 @@ public class SettingsActivity extends Activity {
             @Override
             public void onClick(View v) {
                 currentSection = SEC_TAP;
+                rebuildScreen();
+            }
+        });
+        addDivider(hub);
+        boolean abOn = sp.getBoolean(AutoBrightnessCurve.KEY_ENABLED, false);
+        addHubRow(hub, getString(R.string.ab_title), brightnessSummary(), abOn, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                currentSection = SEC_BRIGHTNESS;
                 rebuildScreen();
             }
         });
@@ -605,6 +653,368 @@ public class SettingsActivity extends Activity {
         return getString(R.string.tap_edge_same);
     }
 
+    // -------------------------------------------------------------- AUTO-BRIGHTNESS
+
+    private void buildBrightnessSection() {
+        boolean hasSensor = AutoBrightnessService.hasLightSensor(this);
+        boolean canWrite = AutoBrightnessService.canWriteSettings(this);
+        boolean enabled = sp.getBoolean(AutoBrightnessCurve.KEY_ENABLED, false) && canWrite && hasSensor;
+
+        if (!hasSensor) {
+            addNote(getString(R.string.ab_no_sensor));
+            return;
+        }
+
+        if (!canWrite) {
+            LinearLayout permCard = addCard(null);
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(4), dp(6), dp(4), dp(6));
+
+            LinearLayout col = new LinearLayout(this);
+            col.setOrientation(LinearLayout.VERTICAL);
+            TextView t = new TextView(this);
+            t.setText(R.string.ab_perm_title);
+            t.setTextSize(15f);
+            t.setTypeface(tf, Typeface.BOLD);
+            t.setTextColor(theme.textPrimary);
+            col.addView(t);
+
+            TextView s = new TextView(this);
+            s.setText(R.string.ab_perm_sub);
+            s.setTextSize(12.5f);
+            s.setTypeface(tf);
+            s.setTextColor(theme.textSecondary);
+            s.setPadding(0, dp(2), 0, 0);
+            col.addView(s);
+
+            row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+            TextView btn = makePill(getString(R.string.ab_perm_grant), theme.accentSoft, theme.accent, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    openWriteSettingsPermission();
+                }
+            });
+            row.addView(btn);
+            permCard.addView(row);
+        }
+
+        // Master enable switch card
+        LinearLayout mainCard = addCard(null);
+        addSwitchRow(mainCard, getString(R.string.ab_enable_title), getString(R.string.ab_enable_sub), enabled,
+                new M3Switch.Listener() {
+                    @Override
+                    public void onCheckedChanged(boolean checked) {
+                        if (checked && !AutoBrightnessService.canWriteSettings(SettingsActivity.this)) {
+                            pendingEnableAutoBrightness = true;
+                            openWriteSettingsPermission();
+                            return;
+                        }
+                        sp.edit().putBoolean(AutoBrightnessCurve.KEY_ENABLED, checked).apply();
+                        if (checked) {
+                            AutoBrightnessService.start(SettingsActivity.this);
+                        } else {
+                            AutoBrightnessService.stop(SettingsActivity.this);
+                        }
+                        rebuildScreen();
+                    }
+                });
+
+        // Live telemetry card
+        LinearLayout liveCard = addCard(getString(R.string.ab_live_card));
+        abLiveLuxView = addLiveStatRow(liveCard, getString(R.string.ab_live_lux), "—");
+        addDivider(liveCard);
+        abLiveBrtView = addLiveStatRow(liveCard, getString(R.string.ab_live_brt), "—");
+        addDivider(liveCard);
+        abLiveOffsetView = addLiveStatRow(liveCard, getString(R.string.ab_live_offset), "0");
+        updateAbLiveViews();
+
+        // Curve sliders card
+        LinearLayout curveCard = addCard(getString(R.string.ab_curve_card));
+        addBrightnessSlider(curveCard,
+                getString(R.string.ab_min_title),
+                getString(R.string.ab_min_hint),
+                AutoBrightnessCurve.MIN_FLOOR_PCT, AutoBrightnessCurve.MAX_FLOOR_PCT,
+                false, AutoBrightnessCurve.KEY_MIN_PCT, AutoBrightnessCurve.DEFAULT_MIN_PCT, false);
+        addDivider(curveCard);
+        addBrightnessSlider(curveCard,
+                getString(R.string.ab_max_title),
+                getString(R.string.ab_max_hint),
+                AutoBrightnessCurve.MIN_CEIL_PCT, AutoBrightnessCurve.MAX_CEIL_PCT,
+                false, AutoBrightnessCurve.KEY_MAX_PCT, AutoBrightnessCurve.DEFAULT_MAX_PCT, false);
+        addDivider(curveCard);
+        addBrightnessSlider(curveCard,
+                getString(R.string.ab_bias_title),
+                getString(R.string.ab_bias_hint),
+                AutoBrightnessCurve.MIN_BIAS, AutoBrightnessCurve.MAX_BIAS,
+                true, AutoBrightnessCurve.KEY_BIAS, AutoBrightnessCurve.DEFAULT_BIAS, true);
+
+        // Behaviour card
+        LinearLayout behCard = addCard(getString(R.string.ab_behavior_card));
+
+        TextView spTitle = new TextView(this);
+        spTitle.setText(R.string.ab_speed_title);
+        spTitle.setTextSize(14f);
+        spTitle.setTypeface(tf, Typeface.BOLD);
+        spTitle.setTextColor(theme.textPrimary);
+        spTitle.setPadding(dp(4), dp(4), dp(4), dp(8));
+        behCard.addView(spTitle);
+
+        SegmentedControl speedSeg = new SegmentedControl(this);
+        speedSeg.applyTheme(theme);
+        speedSeg.setLabels(new String[]{
+                getString(R.string.ab_speed_slow),
+                getString(R.string.ab_speed_normal),
+                getString(R.string.ab_speed_fast)});
+        String curSpeed = sp.getString(AutoBrightnessCurve.KEY_SPEED, AutoBrightnessCurve.DEFAULT_SPEED);
+        speedSeg.setSelected(Ui.indexOf(AB_SPEEDS, curSpeed), false);
+        speedSeg.setListener(new SegmentedControl.Listener() {
+            @Override
+            public void onSelected(int index) {
+                sp.edit().putString(AutoBrightnessCurve.KEY_SPEED, AB_SPEEDS[index]).apply();
+            }
+        });
+        LinearLayout.LayoutParams sglp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sglp.bottomMargin = dp(8);
+        behCard.addView(speedSeg, sglp);
+
+        addDivider(behCard);
+
+        boolean respectManual = sp.getBoolean(AutoBrightnessCurve.KEY_RESPECT_MANUAL, AutoBrightnessCurve.DEFAULT_RESPECT_MANUAL);
+        addSwitchRow(behCard, getString(R.string.ab_respect_manual_title), getString(R.string.ab_respect_manual_sub),
+                respectManual, new M3Switch.Listener() {
+                    @Override
+                    public void onCheckedChanged(boolean checked) {
+                        sp.edit().putBoolean(AutoBrightnessCurve.KEY_RESPECT_MANUAL, checked).apply();
+                    }
+                });
+
+        addNote(getString(R.string.ab_note));
+    }
+
+    private void addSwitchRow(LinearLayout card, String title, String subtitle, boolean checked,
+                              final M3Switch.Listener listener) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(4), dp(8), dp(4), dp(8));
+
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextSize(15f);
+        t.setTypeface(tf, Typeface.BOLD);
+        t.setTextColor(theme.textPrimary);
+        col.addView(t);
+
+        if (subtitle != null && subtitle.length() > 0) {
+            TextView s = new TextView(this);
+            s.setText(subtitle);
+            s.setTextSize(12f);
+            s.setTypeface(tf);
+            s.setTextColor(theme.textSecondary);
+            s.setPadding(0, dp(2), dp(8), 0);
+            col.addView(s);
+        }
+        row.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        final M3Switch sw = new M3Switch(this);
+        sw.applyTheme(theme);
+        sw.setChecked(checked, false);
+        sw.setListener(listener);
+        row.addView(sw);
+
+        row.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean next = !sw.isChecked();
+                sw.setChecked(next, true);
+                listener.onCheckedChanged(next);
+            }
+        });
+        card.addView(row);
+    }
+
+    private TextView addLiveStatRow(LinearLayout card, String label, String initialVal) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(4), dp(8), dp(4), dp(8));
+
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextSize(14f);
+        t.setTypeface(tf);
+        t.setTextColor(theme.textSecondary);
+        row.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView v = new TextView(this);
+        v.setText(initialVal);
+        v.setTextSize(14f);
+        v.setTypeface(tf, Typeface.BOLD);
+        v.setTextColor(theme.textPrimary);
+        row.addView(v);
+
+        card.addView(row);
+        return v;
+    }
+
+    private void addBrightnessSlider(LinearLayout card, String title, String hint, int min, int max,
+                                     boolean centerTick, final String prefKey, int defVal, final boolean signed) {
+        LinearLayout hdr = new LinearLayout(this);
+        hdr.setOrientation(LinearLayout.HORIZONTAL);
+        hdr.setGravity(Gravity.CENTER_VERTICAL);
+        hdr.setPadding(dp(4), dp(8), dp(4), dp(2));
+
+        TextView tv = new TextView(this);
+        tv.setText(title);
+        tv.setTextSize(14f);
+        tv.setTypeface(tf, Typeface.BOLD);
+        tv.setTextColor(theme.textPrimary);
+        hdr.addView(tv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        int cur = sp.getInt(prefKey, defVal);
+        final TextView val = new TextView(this);
+        val.setText(formatPctValue(cur, signed));
+        val.setTextSize(13f);
+        val.setTypeface(tf, Typeface.BOLD);
+        val.setTextColor(theme.accent);
+        hdr.addView(val);
+        card.addView(hdr);
+
+        TextView hv = new TextView(this);
+        hv.setText(hint);
+        hv.setTextSize(11.5f);
+        hv.setTypeface(tf);
+        hv.setTextColor(theme.textSecondary);
+        hv.setPadding(dp(4), 0, dp(4), dp(2));
+        card.addView(hv);
+
+        M3Slider slider = new M3Slider(this);
+        slider.applyTheme(theme);
+        slider.setRange(min, max, 1);
+        slider.setCenterTick(centerTick);
+        slider.setValue(cur);
+        slider.setListener(new M3Slider.Listener() {
+            @Override
+            public void onValueChanged(int value) {
+                val.setText(formatPctValue(value, signed));
+                sp.edit().putInt(prefKey, value).apply();
+                scheduleAbApply();
+            }
+
+            @Override
+            public void onValueSettled(int value) {
+                val.setText(formatPctValue(value, signed));
+                sp.edit().putInt(prefKey, value).apply();
+                if (abApplyDebouncer != null) {
+                    handler.removeCallbacks(abApplyDebouncer);
+                    abApplyDebouncer = null;
+                }
+                AutoBrightnessService.applyNow(SettingsActivity.this);
+                updateAbLiveViews();
+            }
+        });
+        card.addView(slider, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    }
+
+    private String formatPctValue(int v, boolean signed) {
+        if (signed && v > 0) return "+" + v + "%";
+        return v + "%";
+    }
+
+    private void scheduleAbApply() {
+        if (abApplyDebouncer != null) handler.removeCallbacks(abApplyDebouncer);
+        abApplyDebouncer = new Runnable() {
+            @Override
+            public void run() {
+                abApplyDebouncer = null;
+                AutoBrightnessService.applyNow(SettingsActivity.this);
+                updateAbLiveViews();
+            }
+        };
+        handler.postDelayed(abApplyDebouncer, 100);
+    }
+
+    private void startAbLivePoller() {
+        stopAbLivePoller();
+        abLivePoller = new Runnable() {
+            @Override
+            public void run() {
+                if (currentSection != SEC_BRIGHTNESS) return;
+                updateAbLiveViews();
+                handler.postDelayed(this, 600);
+            }
+        };
+        handler.postDelayed(abLivePoller, 600);
+    }
+
+    private void stopAbLivePoller() {
+        if (abLivePoller != null) {
+            handler.removeCallbacks(abLivePoller);
+            abLivePoller = null;
+        }
+    }
+
+    private void updateAbLiveViews() {
+        if (abLiveLuxView == null || abLiveBrtView == null) return;
+        float lux = AutoBrightnessService.getLiveLux();
+        if (AutoBrightnessService.isRunning() && lux >= 0f) {
+            abLiveLuxView.setText(Math.round(lux) + " lux");
+        } else if (AutoBrightnessService.isRunning()) {
+            abLiveLuxView.setText(R.string.ab_live_waiting);
+        } else {
+            abLiveLuxView.setText(R.string.ab_status_off);
+        }
+
+        int brt = AutoBrightnessService.getLiveBrightness();
+        if (brt < 0) {
+            try {
+                brt = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS);
+            } catch (Throwable ignored) {
+            }
+        }
+        if (brt >= 0) {
+            abLiveBrtView.setText(AutoBrightnessCurve.toPercent(brt) + "% (" + brt + "/255)");
+        } else {
+            abLiveBrtView.setText("—");
+        }
+
+        if (abLiveOffsetView != null) {
+            int off = AutoBrightnessService.getLiveManualOffset();
+            abLiveOffsetView.setText(off > 0 ? "+" + off : String.valueOf(off));
+        }
+    }
+
+    private void openWriteSettingsPermission() {
+        try {
+            Intent i = new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS);
+            i.setData(Uri.parse("package:" + getPackageName()));
+            startActivity(i);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private String brightnessSummary() {
+        boolean enabled = sp.getBoolean(AutoBrightnessCurve.KEY_ENABLED, false);
+        if (!enabled) return getString(R.string.ab_status_off);
+        float lux = AutoBrightnessService.getLiveLux();
+        int brt = AutoBrightnessService.getLiveBrightness();
+        if (AutoBrightnessService.isRunning() && lux >= 0f && brt >= 0) {
+            return getString(R.string.ab_status_live_fmt,
+                    Integer.valueOf(Math.round(lux)),
+                    Integer.valueOf(AutoBrightnessCurve.toPercent(brt)));
+        }
+        int minPct = sp.getInt(AutoBrightnessCurve.KEY_MIN_PCT, AutoBrightnessCurve.DEFAULT_MIN_PCT);
+        return getString(R.string.ab_status_on_fmt, Integer.valueOf(minPct));
+    }
+
     // ------------------------------------------------------------------ ABOUT
 
     private void buildAboutSection() {
@@ -741,6 +1151,7 @@ public class SettingsActivity extends Activity {
                     public void onClick(View v) {
                         if (holder[0] != null) holder[0].dismiss();
                         sp.edit().clear().apply();
+                        AutoBrightnessService.stop(SettingsActivity.this);
                         overlay.clearOverrides();
                         Widget.refreshAll(SettingsActivity.this);
                         currentSection = SEC_HUB;
@@ -1139,7 +1550,7 @@ public class SettingsActivity extends Activity {
         try {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (Throwable t) {
-            return "4.7";
+            return "4.8";
         }
     }
 
@@ -1147,7 +1558,7 @@ public class SettingsActivity extends Activity {
         try {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
         } catch (Throwable t) {
-            return 11;
+            return 12;
         }
     }
 
